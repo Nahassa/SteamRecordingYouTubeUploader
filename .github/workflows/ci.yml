@@ -56,6 +56,25 @@ jobs:
           --configuration Release --no-restore
           --logger "console;verbosity=normal"
 
+      # The window, opened on Avalonia's headless platform and drawn with Skia. It restores
+      # on its own: the GUI test project is not a dependency of the Core tests.
+      - name: Test the window (headless) and render screenshots
+        env:
+          SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: >-
+          dotnet test tests/SteamClipRemuxer.Gui.Tests
+          --configuration Release
+          --logger "console;verbosity=normal"
+
+      # So a layout change can be looked at from the run page, without building anything.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: warn
+
   build:
     name: Compile solution (Windows)
     needs: test
@@ -70,11 +89,10 @@ jobs:
       - name: Restore
         run: dotnet restore SteamClipRemuxer.sln
 
-      # The GUI does compile on Linux - EnableWindowsTargeting in its csproj restores
-      # the WindowsDesktop targeting pack from NuGet - so this job is not the only
-      # place it is checked. It is still worth building the whole solution on the
-      # platform it ships for, ahead of packaging.
-      - name: Build solution (includes the WinForms GUI)
+      # The Avalonia GUI builds and is tested on Linux above, so this job is not the
+      # only place it is checked. It is still worth building the whole solution on
+      # the platform it ships for, ahead of packaging.
+      - name: Build solution (includes the GUI)
         run: dotnet build SteamClipRemuxer.sln --configuration Release --no-restore
 
       - name: Test against the Windows build
