@@ -43,7 +43,7 @@ public sealed class LogForm : Form
         };
 
         var close = new Button { Text = "Close", Width = 90 };
-        close.Click += (_, _) => Hide();
+        close.Click += (_, _) => HideToOwner();
 
         var copy = new Button { Text = "Copy", Width = 90 };
         copy.Click += (_, _) =>
@@ -65,9 +65,24 @@ public sealed class LogForm : Form
             if (e.CloseReason != CloseReason.FormOwnerClosing && e.CloseReason != CloseReason.ApplicationExitCall)
             {
                 e.Cancel = true;
-                Hide();
+                HideToOwner();
             }
         };
+    }
+
+    /// <summary>
+    /// Hides the log and hands focus back to the main window.
+    ///
+    /// Hiding is not closing: Windows only returns focus to the owner when an owned window is
+    /// destroyed. When a hidden window was the active one, Windows activates whatever is next in
+    /// the z-order instead. Alt-tab away, come back by clicking the log's taskbar button, close
+    /// it, and that "next" window is the other app's, so the main window went behind it.
+    /// </summary>
+    private void HideToOwner()
+    {
+        bool wasActive = ActiveForm == this;
+        Hide();
+        if (wasActive && Owner is { IsDisposed: false, Visible: true } owner) owner.Activate();
     }
 
     public void Append(LogLevel level, string message)
