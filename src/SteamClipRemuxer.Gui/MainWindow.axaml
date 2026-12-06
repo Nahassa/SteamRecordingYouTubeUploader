@@ -68,8 +68,9 @@
     <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" Padding="14,10">
       <Grid ColumnDefinitions="*,Auto">
         <WrapPanel x:Name="RunOptions" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Classes="mute" Text="All ticked:" VerticalAlignment="Center" Margin="0,0,8,6" />
           <Border Classes="seg" Margin="0,0,14,6" VerticalAlignment="Center"
-                  ToolTip.Tip="Sets every ticked clip. Each row has its own switch too.">
+                  ToolTip.Tip="Sets every ticked clip at once. To mix, use the switch on each row, or the one beside the preview.">
             <StackPanel Orientation="Horizontal">
               <RadioButton x:Name="ModeWhole" Classes="seg" GroupName="mode" Content="Whole clip" />
               <RadioButton x:Name="ModeHighlights" Classes="seg" GroupName="mode" Content="Kill highlights" />
@@ -161,10 +162,13 @@
                     <Border Classes="pill" IsVisible="{Binding ShowUploaded}"><TextBlock Text="Uploaded" Foreground="{DynamicResource PillUp}" /></Border>
                     <Border Classes="pill" IsVisible="{Binding ShowPending}"><TextBlock Text="Pending upload" Foreground="{DynamicResource PillWait}" /></Border>
                     <Border Classes="pill" IsVisible="{Binding ShowMissing}"><TextBlock Text="Output missing" Foreground="{DynamicResource PillWarn}" /></Border>
-                    <ToggleButton Classes="mode" IsChecked="{Binding IsHighlights}" Content="{Binding ModeText}"
-                                  IsVisible="{Binding IsSteamClip}" Margin="6,0,0,0" MinWidth="86"
-                                  HorizontalContentAlignment="Center"
-                                  ToolTip.Tip="What this clip becomes: the whole clip, or a reel of its kills." />
+                    <Border Classes="seg small" IsVisible="{Binding IsSteamClip}" Margin="6,0,0,0"
+                            ToolTip.Tip="What this clip becomes: the whole clip, or a reel of its kills. Each clip has its own.">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Classes="seg small" Content="Whole" IsChecked="{Binding IsWhole}" />
+                        <RadioButton Classes="seg small reel" Content="Highlights" IsChecked="{Binding IsHighlights}" />
+                      </StackPanel>
+                    </Border>
                   </StackPanel>
                 </Grid>
               </DataTemplate>
@@ -196,6 +200,12 @@
           <Border x:Name="OutputCard" Classes="card" IsVisible="False">
             <StackPanel Spacing="4">
               <TextBlock Classes="key" Text="What this run makes" x:Name="OutputHeading" />
+              <Border x:Name="InspectMode" Classes="seg" HorizontalAlignment="Left" Margin="0,4,0,2">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="InspectWhole" Classes="seg" GroupName="inspect" Content="Whole clip" />
+                  <RadioButton x:Name="InspectHighlights" Classes="seg reel" GroupName="inspect" Content="Kill highlights" />
+                </StackPanel>
+              </Border>
               <TextBlock Classes="key" Text="Name" Margin="0,6,0,2" />
               <Grid ColumnDefinitions="*,Auto">
                 <TextBox x:Name="NameBox" Watermark="Name"

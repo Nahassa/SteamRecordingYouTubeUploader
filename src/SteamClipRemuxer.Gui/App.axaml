@@ -118,9 +118,10 @@
     <Style Selector="RadioButton.seg">
       <Setter Property="Foreground" Value="{DynamicResource Mute}" />
       <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Padding" Value="11,5" />
       <Setter Property="Template">
         <ControlTemplate>
-          <Border Name="face" Background="Transparent" CornerRadius="6" Padding="11,5">
+          <Border Name="face" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
             <ContentPresenter Content="{TemplateBinding Content}"
                               Foreground="{TemplateBinding Foreground}"
                               HorizontalAlignment="Center" />
@@ -137,6 +138,25 @@
     <Style Selector="RadioButton.seg:checked /template/ Border#face">
       <Setter Property="Background" Value="{DynamicResource Raise}" />
       <Setter Property="BoxShadow" Value="inset 0 0 0 1 #3A5679" />
+    </Style>
+    <!-- The small switch on each clip row: Whole | Highlights, the reel half filled when on. -->
+    <Style Selector="Border.seg.small">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="1" />
+    </Style>
+    <Style Selector="RadioButton.seg.small">
+      <Setter Property="Padding" Value="9,2" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="RadioButton.seg.small /template/ Border#face">
+      <Setter Property="CornerRadius" Value="999" />
+    </Style>
+    <Style Selector="RadioButton.seg.reel:checked">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="RadioButton.seg.reel:checked /template/ Border#face">
+      <Setter Property="Background" Value="{StaticResource Action}" />
+      <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
     </Style>
     <Style Selector="RadioButton.seg:disabled">
       <Setter Property="Opacity" Value="0.45" />
@@ -235,27 +255,6 @@
     <Style Selector="Border.pill > TextBlock">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="FontWeight" Value="Medium" />
-    </Style>
-
-    <!-- The mode switch on each clip row. -->
-    <Style Selector="ToggleButton.mode">
-      <Setter Property="CornerRadius" Value="999" />
-      <Setter Property="Padding" Value="9,2" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
-      <Setter Property="Cursor" Value="Hand" />
-    </Style>
-    <Style Selector="ToggleButton.mode:checked /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Action}" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="Foreground" Value="White" />
-    </Style>
-    <Style Selector="ToggleButton.mode:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="BorderBrush" Value="{DynamicResource Mute}" />
     </Style>
 
     <Style Selector="ListBox.clips">

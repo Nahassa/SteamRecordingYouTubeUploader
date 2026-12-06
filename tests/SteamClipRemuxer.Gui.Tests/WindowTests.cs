@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SteamClipRemuxer.Core.Execution;
 using Xunit;
 
@@ -115,6 +116,48 @@ public class WindowTests : IDisposable
 
         Assert.All(Rows(window).Where(r => r.IsChecked), r => Assert.Equal(ClipMode.Highlights, r.Mode));
         Assert.All(Rows(window).Where(r => !r.IsChecked), r => Assert.Equal(ClipMode.Whole, r.Mode));
+    }
+
+    [AvaloniaFact]
+    public void The_switch_beside_the_preview_sets_only_the_selected_clip()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        List<ClipRow> rows = Rows(window);
+        ListBox list = Find<ListBox>(window, "Clips");
+        list.SelectedItem = rows[0];
+        Settle(window);
+
+        Find<RadioButton>(window, "InspectHighlights").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(ClipMode.Highlights, rows[0].Mode);
+        Assert.All(rows.Skip(1), r => Assert.Equal(ClipMode.Whole, r.Mode));
+        Assert.Equal("Make 1 reel, remux 1 clip", Find<Button>(window, "Go").Content);
+    }
+
+    [AvaloniaFact]
+    public void Each_row_has_its_own_whole_and_highlights_switch()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        List<ClipRow> rows = Rows(window);
+        ListBox list = Find<ListBox>(window, "Clips");
+
+        // The second row's "Highlights" half, as drawn.
+        Control item = list.ContainerFromIndex(1)!;
+        RadioButton reel = item.GetVisualDescendants().OfType<RadioButton>().Single(r => (string?)r.Content == "Highlights");
+        RadioButton whole = item.GetVisualDescendants().OfType<RadioButton>().Single(r => (string?)r.Content == "Whole");
+        Assert.True(whole.IsChecked);
+
+        reel.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(ClipMode.Highlights, rows[1].Mode);
+        Assert.False(whole.IsChecked);
+        Assert.Equal(ClipMode.Whole, rows[0].Mode);
+
+        whole.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(ClipMode.Whole, rows[1].Mode);
     }
 
     [AvaloniaFact]

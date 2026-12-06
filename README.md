@@ -103,13 +103,14 @@ and *Invert*, applied to the rows on show. Which clips start ticked is set under
 
 A clip already remuxed or uploaded is never ticked for you.
 
-**Each Steam clip has its own mode**, the pill at the end of its row: *Whole clip* or
-*Highlights*. One run can cut a whole-map clip into a reel and remux a short clip of a single
-moment as it is. The *Whole clip | Kill highlights* switch at the bottom sets every ticked clip at
-once, shows *Mixed* when they differ, and is remembered as the mode new clips start in. Exported
+**Each Steam clip has its own mode**: the *Whole | Highlights* switch at the end of its row, and
+the same switch under *This clip becomes* beside the preview for the selected clip. One run can
+cut a whole-map clip into a reel and remux a short clip of a single moment as it is. The *All
+ticked: Whole clip | Kill highlights* switch at the bottom sets every ticked clip at once, shows
+*Mixed* when they differ, and is remembered as the mode new clips start in. Exported
 files are always whole.
 
-**Right panel.** The preview shows the clip at its display aspect. *What this run makes* gives
+**Right panel.** The preview shows the clip at its display aspect. *This clip becomes* gives
 the file name and YouTube title for the clip's current mode, from the same code the run uses. Edit
 the **Name** box (F2 jumps there) to name a clip yourself; that name is used for the file and the
 title alike, survives restarts, and **Reset** puts the generated one back. *What gets kept* draws
@@ -399,7 +400,7 @@ settings live in `%APPDATA%\SteamClipRemuxer`.
 src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamClipRemuxer.Cli/     sclip
 src/SteamClipRemuxer.Gui/     Avalonia window
-tests/                       Core: 500 tests; GUI: 16 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 500 tests; GUI: 18 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

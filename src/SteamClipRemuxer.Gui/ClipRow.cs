@@ -69,15 +69,25 @@ public sealed class ClipRow : INotifyPropertyChanged
             _mode = value;
             Raise();
             Raise(nameof(IsHighlights));
+            Raise(nameof(IsWhole));
             Raise(nameof(ModeText));
         }
     }
 
-    /// <summary>The row's mode switch binds to this.</summary>
+    /// <summary>
+    /// The two halves of the row's switch bind to these. Only switching one on changes the mode:
+    /// the radio group switching the other half off must not undo it.
+    /// </summary>
     public bool IsHighlights
     {
         get => Mode == ClipMode.Highlights;
-        set => Mode = value ? ClipMode.Highlights : ClipMode.Whole;
+        set { if (value) Mode = ClipMode.Highlights; }
+    }
+
+    public bool IsWhole
+    {
+        get => Mode == ClipMode.Whole;
+        set { if (value) Mode = ClipMode.Whole; }
     }
 
     public string ModeText => Mode == ClipMode.Highlights ? "Highlights" : "Whole clip";

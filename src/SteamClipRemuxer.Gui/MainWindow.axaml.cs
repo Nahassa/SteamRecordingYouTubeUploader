@@ -128,6 +128,8 @@ public sealed partial class MainWindow : Window
         // clips are, and that must not turn around and change them.
         ModeWhole.Click += (_, _) => SetModeOfTicked(ClipMode.Whole);
         ModeHighlights.Click += (_, _) => SetModeOfTicked(ClipMode.Highlights);
+        InspectWhole.Click += (_, _) => SetModeOfSelected(ClipMode.Whole);
+        InspectHighlights.Click += (_, _) => SetModeOfSelected(ClipMode.Highlights);
 
         Join.IsCheckedChanged += (_, _) => { UpdateRunPanel(); ShowSelected(); };
 
@@ -595,6 +597,11 @@ public sealed partial class MainWindow : Window
 
     // ---------------------------------------------------------------- run panel
 
+    private void SetModeOfSelected(ClipMode mode)
+    {
+        if (SelectedRow() is { IsSteamClip: true } row) row.Mode = mode;
+    }
+
     private void SetModeOfTicked(ClipMode mode)
     {
         _defaultMode = mode;
@@ -734,7 +741,11 @@ public sealed partial class MainWindow : Window
         }
 
         bool reel = row.Mode == ClipMode.Highlights;
-        OutputHeading.Text = reel ? "What this run makes  ·  a reel of the kills" : "What this run makes  ·  the whole clip";
+        OutputHeading.Text = "This clip becomes";
+        InspectMode.IsVisible = row.IsSteamClip;
+        InspectMode.IsEnabled = !_busy;
+        InspectWhole.IsChecked = !reel;
+        InspectHighlights.IsChecked = reel;
 
         NameBox.IsVisible = true;
         NameBox.Text = row.Name;
@@ -762,7 +773,8 @@ public sealed partial class MainWindow : Window
         KeptCard.IsVisible = false;
         NameBox.IsVisible = false;
         ResetName.IsVisible = false;
-        OutputHeading.Text = "What this run makes  ·  the whole file";
+        OutputHeading.Text = "This file becomes  ·  the whole file";
+        InspectMode.IsVisible = false;
         FileText.Text = Path.GetFileNameWithoutExtension(row.Path) + ".mp4";
         TitleKey.IsVisible = TitleText.IsVisible = true;
         TitleKey.Text = Settings.EnableYouTubeUpload ? "YouTube title" : "YouTube title (upload is off)";
