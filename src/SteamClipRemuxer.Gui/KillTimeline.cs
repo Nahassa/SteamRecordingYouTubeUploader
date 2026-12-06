@@ -69,16 +69,7 @@ public sealed class KillTimeline : Control
 
         if (Cutting)
         {
-            var fight = new LinearGradientBrush
-            {
-                StartPoint = new RelativePoint(0, 0.5, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(1, 0.5, RelativeUnit.Relative),
-                GradientStops =
-                {
-                    new GradientStop(Color.FromArgb(0x66, 0x2F, 0x8F, 0xD1), 0),
-                    new GradientStop(Color.FromArgb(0x66, 0x8A, 0x5B, 0xB0), 1),
-                },
-            };
+            IBrush fight = new SolidColorBrush(Color.FromArgb(0x55, 0x2F, 0x8F, 0xD1));
             IBrush framing = new SolidColorBrush(Color.FromArgb(0x44, 0x8F, 0xA3, 0xBD));
             var edge = new Pen(new SolidColorBrush(Color.Parse("#2F8FD1")), 1);
 

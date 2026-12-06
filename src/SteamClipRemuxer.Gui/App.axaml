@@ -4,7 +4,7 @@
              RequestedThemeVariant="Default">
   <!--
     The look in one place. Colours come from the logo: its navy tile for the dark ground and its
-    blue-to-red "heat" gradient for the one button that starts work. RequestedThemeVariant
+    blue, as a flat solid colour, for the one button that starts work. No gradients anywhere. RequestedThemeVariant
     Default follows Windows' own light or dark setting.
   -->
   <Application.Resources>
@@ -48,11 +48,10 @@
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
-      <LinearGradientBrush x:Key="Heat" StartPoint="0%,50%" EndPoint="100%,50%">
-        <GradientStop Offset="0" Color="#2F8FD1" />
-        <GradientStop Offset="0.6" Color="#8A5BB0" />
-        <GradientStop Offset="1" Color="#E8452C" />
-      </LinearGradientBrush>
+      <!-- One solid blue for the action, deep enough that white text on it stays legible. -->
+      <SolidColorBrush x:Key="Action" Color="#1F7CC0" />
+      <SolidColorBrush x:Key="ActionHover" Color="#2A8AD0" />
+      <SolidColorBrush x:Key="ActionPressed" Color="#186BA8" />
       <SolidColorBrush x:Key="Accent" Color="#2F8FD1" />
       <SolidColorBrush x:Key="Kill" Color="#FF6B52" />
       <SolidColorBrush x:Key="PillTint" Color="#808FA3BD" Opacity="0.18" />
@@ -199,9 +198,9 @@
       <Setter Property="Stretch" Value="Uniform" />
     </Style>
 
-    <!-- The one button that starts work, in the logo's gradient. -->
+    <!-- The one button that starts work: solid, flat, no gradient. -->
     <Style Selector="Button.go">
-      <Setter Property="Background" Value="{StaticResource Heat}" />
+      <Setter Property="Background" Value="{StaticResource Action}" />
       <Setter Property="Foreground" Value="White" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="CornerRadius" Value="8" />
@@ -209,14 +208,12 @@
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.go:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Heat}" />
+      <Setter Property="Background" Value="{StaticResource ActionHover}" />
       <Setter Property="Foreground" Value="White" />
-      <Setter Property="Opacity" Value="0.9" />
     </Style>
     <Style Selector="Button.go:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Heat}" />
+      <Setter Property="Background" Value="{StaticResource ActionPressed}" />
       <Setter Property="Foreground" Value="White" />
-      <Setter Property="Opacity" Value="0.8" />
     </Style>
     <Style Selector="Button.go:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource Raise}" />
@@ -253,7 +250,7 @@
       <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="ToggleButton.mode:checked /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Heat}" />
+      <Setter Property="Background" Value="{StaticResource Action}" />
       <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="Foreground" Value="White" />
     </Style>
