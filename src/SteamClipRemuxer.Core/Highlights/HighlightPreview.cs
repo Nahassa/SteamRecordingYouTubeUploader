@@ -149,12 +149,11 @@ public sealed record HighlightPreview
         return new HighlightPreview
         {
             Length = length,
-            Matches = timeline.Entries
-                .Where(e => e.Type == "phase")
-                .Select(e => new PreviewSpan(
-                    e.Time.TotalSeconds - zero,
-                    // A phase written with no duration is still going.
-                    e.Duration > TimeSpan.Zero ? e.End.TotalSeconds - zero : length))
+            Matches = timeline.MatchSpans()
+                .Select(m => new PreviewSpan(
+                    m.Start.TotalSeconds - zero,
+                    // A match with no end is still going.
+                    m.End is { } end ? end.TotalSeconds - zero : length))
                 .Select(s => new PreviewSpan(Math.Max(0, s.Start), Math.Min(length, s.End)))
                 .Where(s => s.End > s.Start)
                 .ToList(),

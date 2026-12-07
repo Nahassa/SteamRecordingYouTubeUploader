@@ -24,7 +24,7 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 538 tests
+dotnet test tests/SteamClipRemuxer.Core.Tests  # 546 tests
 dotnet test tests/SteamClipRemuxer.Gui.Tests   # 29 headless window tests
 SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
 ```
@@ -83,6 +83,12 @@ two init segments. No video; tests write one-byte stand-ins for the chunks. Meas
   Field 7 is Steam's name in local time; the folder name is the save time in UTC.
 - Steam's 3-second grid is offset by hundredths (chunk 1 at 201.044s), so locate chunks from
   their `tfdt`, not from arithmetic.
+
+A second fixture, `clip_730_20261207_211904/`, is a 37-minute Mirage clip of a match left and
+rejoined in round 4. Steam closed the phase on leaving (it ends exactly on a `gamemode` 3) and
+opened none on return, so "inside a phase" is not "in the match": `SessionTimeline.MatchSpans`
+also counts rounds that start after a phase closed. Measured gamemode values: 1 playing, 3 menu,
+4 loading.
 
 ## Verify before trusting, and before destroying
 

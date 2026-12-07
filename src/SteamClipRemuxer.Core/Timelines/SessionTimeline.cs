@@ -16,6 +16,12 @@ public sealed record TimelineEntry
     /// <summary>Steam's own view of how clippable this is: 3 for a multi-kill, 2 for a kill, 1 otherwise.</summary>
     public int PossibleClip { get; init; }
 
+    /// <summary>
+    /// The number on a "gamemode" entry. Measured: 1 while playing, 3 on leaving to the menu and
+    /// 4 while loading. A phase Steam closes ends exactly on a 3.
+    /// </summary>
+    public int Mode { get; init; }
+
     /// <summary>Tags on a phase entry, keyed by group: "Map" -> "Nuke", "Mode" -> "Competitive".</summary>
     public IReadOnlyDictionary<string, string> Tags { get; init; } = new Dictionary<string, string>();
 
@@ -29,6 +35,12 @@ public sealed record TimelineEntry
 /// <c>ClipManifest.StartInSession</c> indexes into. One timeline covers the whole session -
 /// ninety minutes and several maps is normal - so it is only useful alongside a clip window.
 /// </summary>
+/// <summary>A stretch of a match being played. An open end means it ran to the end of the session.</summary>
+public readonly record struct MatchSpan(TimeSpan Start, TimeSpan? End)
+{
+    public bool Contains(TimeSpan moment) => moment >= Start && (End is not { } end || moment <= end);
+}
+
 /// <summary>Where a round begins, and which round it is.</summary>
 public readonly record struct RoundStart(TimeSpan At, int Number);
 
@@ -92,18 +104,47 @@ public sealed class SessionTimeline
     /// </summary>
     public bool InMatch(TimeSpan moment)
     {
-        bool anyPhase = false;
+        IReadOnlyList<MatchSpan> spans = MatchSpans();
+        return spans.Count == 0 || spans.Any(m => m.Contains(moment));
+    }
 
-        foreach (TimelineEntry entry in Entries)
+    /// <summary>
+    /// Where matches are on, oldest first: Steam's phases, plus play resumed after one closed.
+    ///
+    /// Steam closes a phase when you leave to the menu and does not open another when you
+    /// reconnect to the same match. Measured on a Mirage session: the phase opened at 51:39 and
+    /// closed 4:30 later with a gamemode 3, the game loaded back in, Steam wrote "Start of round
+    /// 4" a second time and then rounds 5 to 23 with no phase at all. Reading the phase alone
+    /// called those nineteen rounds warmup and dropped every kill in them.
+    ///
+    /// So a round that starts outside every phase, once some phase has opened, begins a resumed
+    /// stretch. It runs until the game next leaves play (a gamemode other than 1) or the next
+    /// phase opens, whichever is first. Warmup before a match has no rounds, so it stays out;
+    /// a round left over from an earlier match started before its phase closed, so it does too.
+    /// </summary>
+    public IReadOnlyList<MatchSpan> MatchSpans()
+    {
+        var phases = Entries.Where(e => e.Type == "phase").ToList();
+        var spans = phases
+            .Select(e => new MatchSpan(e.Time, e.Duration > TimeSpan.Zero ? e.End : null))
+            .ToList();
+        if (phases.Count == 0) return spans;
+
+        foreach (RoundStart round in RoundStarts())
         {
-            if (entry.Type != "phase") continue;
-            anyPhase = true;
+            if (round.At < phases[0].Time || spans.Any(m => m.Contains(round.At))) continue;
 
-            if (moment < entry.Time) continue;
-            if (entry.Duration <= TimeSpan.Zero || moment <= entry.End) return true;
+            TimeSpan? end = Entries
+                .Where(e => e.Time > round.At &&
+                            ((e.Type == "gamemode" && e.Mode != 1) || e.Type == "phase"))
+                .Select(e => (TimeSpan?)e.Time)
+                .FirstOrDefault();
+
+            spans.Add(new MatchSpan(round.At, end));
         }
 
-        return !anyPhase;
+        spans.Sort((a, b) => a.Start.CompareTo(b.Start));
+        return spans;
     }
 
     private const string RoundPrefix = "Start of round ";
@@ -219,6 +260,7 @@ public sealed class SessionTimeline
             Description = ReadString(item, "description") ?? string.Empty,
             Icon = ReadString(item, "icon") ?? string.Empty,
             PossibleClip = (int)ReadLong(item, "possible_clip"),
+            Mode = (int)ReadLong(item, "mode"),
             Tags = tags,
         };
     }

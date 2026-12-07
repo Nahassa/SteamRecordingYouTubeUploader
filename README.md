@@ -191,6 +191,11 @@ so every reel used to open on a few seconds of warmup. That looked like an intro
 meant to be one. A fight that ended before the clip's footage begins is also dropped now, rather
 than being clamped onto the first chunk.
 
+Leaving a match and rejoining it does not lose the rest of it. Steam closes the match's phase when
+you drop to the menu and opens no new one when you come back, so on one measured Mirage session
+rounds 4 to 23 had no phase at all and every kill in them was taken for warmup. Rounds that start
+after a phase has closed now count as the match, until the game next leaves play.
+
 **Three seconds is the finest cut, and that is not a setting.** Steam writes its recording as
 3-second DASH chunks with one keyframe at the start of each — measured at 4125.010, 4128.010 and
 4131.011 on the sample clip, one I-frame per 180-frame GOP. A chunk can be kept or dropped whole as
@@ -442,7 +447,7 @@ settings live in `%APPDATA%\SteamClipRemuxer`.
 src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamClipRemuxer.Cli/     sclip
 src/SteamClipRemuxer.Gui/     Avalonia window
-tests/                       Core: 538 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 546 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf
