@@ -60,6 +60,14 @@ This is the whole point of the tool, and almost every design decision follows fr
   three separate values precisely so they cannot be confused. `ArchivePath` is always the
   lossless file. `ArchiveInvariantTests` reads the bytes back off disk to prove it.
 
+## The buffer length is a setting, never a constant
+
+Steam's recording buffer is a setting in Steam (120 seconds by default), so it is a setting here:
+`AppSettings.MaxClipSeconds`, shown as *List clips shorter than* under Settings → Library. Every
+rule that depends on it - which clips are listed, `ClipCut.Classify` deciding trimmed, unedited or
+match, and so the starting mode and how a short clip is cut - takes the buffer as a parameter read
+from that setting. Write "the buffer length", not 120, and never hard-code it outside tests.
+
 ## A real clip folder, and what it showed
 
 `tests/SteamClipRemuxer.Core.Tests/Fixtures/clip_730_20261204_170544/` is a real clip trimmed in

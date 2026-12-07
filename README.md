@@ -110,8 +110,9 @@ ticked: Whole clip | Kill highlights* switch at the bottom sets every ticked cli
 *Mixed* when they differ, and is remembered as the mode new matches start in. Exported
 files are always whole.
 
-What a clip starts as depends on its length against Steam's recording buffer (*Max clip length*,
-120 seconds by default). A clip **exactly** that long was never trimmed in Steam, so it is mostly
+What a clip starts as depends on its length against Steam's recording buffer, which is a Steam
+setting and so a setting here too: *List clips shorter than* under Settings → Library, 120 seconds
+by default. A clip **exactly** that long was never trimmed in Steam, so it is mostly
 footage around the moment: it starts as **Highlights**. A clip **shorter** than the buffer was
 trimmed in Steam, so someone already chose what to keep: it starts **Whole**. A clip **longer**
 than the buffer is a match, and starts in the remembered mode. Untick *Start unedited clips as
@@ -167,7 +168,7 @@ Set a clip to **Highlights** and it is cut down to the fights in it, dropping ev
 them. Steam clips only — the kill times come out of the clip's timeline, and an exported file does
 not have one.
 
-**A short clip is one moment, so it is cut as one.** A clip no longer than the buffer counts every
+**A short clip is one moment, so it is cut as one.** A clip no longer than the buffer (the same Library setting) counts every
 kill and has no intro or outro, whatever the run panel says; those boxes are for whole matches and
 hide when only short clips are being cut. By default it keeps each round in one piece, from the
 first kill to the last, so an ace with a quiet stretch in it plays as one moment. Tick **Cut the
