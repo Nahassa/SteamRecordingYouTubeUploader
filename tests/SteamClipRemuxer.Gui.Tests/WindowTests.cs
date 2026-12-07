@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using SteamClipRemuxer.Core.Steam;
+using SteamClipRemuxer.Core.Highlights;
+using Avalonia.Input;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -200,6 +203,160 @@ public class WindowTests : IDisposable
         Assert.True(_library.State().Edits.Count == 0, "a fresh state reads nothing until loaded");
         Assert.True(Core.Configuration.ClipEdits.Load(Path.Combine(_library.Data, "edits.json"))
             .For(row.Listing!.Clip.Manifest.Id).CutQuietStretches);
+    }
+
+    /// <summary>Selects a clip and returns its timeline, scrolled into view and laid out.</summary>
+    private static KillTimeline Edit(MainWindow window, string map)
+    {
+        ClipRow row = Rows(window).Single(r => r.Detail.StartsWith(map, StringComparison.Ordinal));
+        Find<ListBox>(window, "Clips").SelectedItem = row;
+        Settle(window);
+        Find<ScrollViewer>(window, "InspectorScroll").ScrollToEnd();
+        Settle(window);
+        return Find<KillTimeline>(window, "Timeline");
+    }
+
+    /// <summary>Where on the window the middle of a chunk of the timeline is.</summary>
+    private static Point At(MainWindow window, KillTimeline timeline, int chunk)
+    {
+        double seconds = (chunk - 0.5) * HighlightPreview.ChunkSeconds;
+        return XOf(window, timeline, seconds);
+    }
+
+    /// <summary>Where on the window a moment of the footage is, through the timeline's zoom.</summary>
+    private static Point XOf(MainWindow window, KillTimeline timeline, double seconds)
+    {
+        PreviewSpan view = timeline.View;
+        double x = (seconds - view.Start) * timeline.Bounds.Width / view.Length;
+        return timeline.TranslatePoint(new Point(x, timeline.Bounds.Height / 2), window)!.Value;
+    }
+
+    private static void Drag(MainWindow window, Point from, Point to)
+    {
+        window.MouseDown(from, MouseButton.Left);
+        window.MouseMove(new Point((from.X + to.X) / 2, from.Y));
+        window.MouseMove(to);
+        window.MouseUp(to, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void Click(MainWindow window, Point at, MouseButton button = MouseButton.Left)
+    {
+        window.MouseDown(at, button);
+        window.MouseUp(at, button);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private Core.Configuration.ClipEdit SavedEdit(ClipRow row) =>
+        Core.Configuration.ClipEdits.Load(Path.Combine(_library.Data, "edits.json")).For(row.Listing!.Clip.Manifest.Id);
+
+    [AvaloniaFact]
+    public void Dragging_across_a_whole_clip_keeps_only_that_section_snapped_to_chunks()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        KillTimeline timeline = Edit(window, "Dust II");
+        ClipRow row = Rows(window).Single(r => r.Detail.StartsWith("Dust II", StringComparison.Ordinal));
+        Assert.Equal(ClipMode.Whole, row.Mode);
+
+        Drag(window, At(window, timeline, 3), At(window, timeline, 6));
+
+        PreviewRun run = Assert.Single(timeline.Preview!.Runs);
+        Assert.Equal((3, 6), (run.FirstChunk, run.LastChunk));
+        Assert.Equal((6.0, 18.0), (run.Span.Start, run.Span.End));
+        Assert.True(row.IsEdited);
+        Assert.True(Find<Button>(window, "ResetSections").IsVisible);
+        Assert.Equal(new[] { new Core.Configuration.ChunkSpan(3, 6) }, SavedEdit(row).Added);
+        Assert.Contains("joined into one file", Find<TextBlock>(window, "KeptText").Text);
+    }
+
+    [AvaloniaFact]
+    public void A_piece_clicked_then_deleted_is_dropped_and_reset_brings_back_the_automatic_cut()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = true);
+        KillTimeline timeline = Edit(window, "Inferno");
+        ClipRow row = Rows(window).Single(r => r.Detail.StartsWith("Inferno", StringComparison.Ordinal));
+        int before = timeline.Preview!.Runs.Count;
+        PreviewRun first = timeline.Preview.Runs.First(r => r.Kind == RunKind.Fight);
+        timeline.ZoomTo(first.Span.Start, first.Span.End);
+
+        Click(window, At(window, timeline, first.FirstChunk));
+        Assert.Same(first, timeline.Selected);
+        window.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(before - 1, timeline.Preview!.Runs.Count);
+        Assert.DoesNotContain(timeline.Preview.Runs, r => r.FirstChunk == first.FirstChunk);
+        Assert.True(row.IsEdited);
+
+        Find<Button>(window, "ResetSections").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(before, timeline.Preview!.Runs.Count);
+        Assert.False(row.IsEdited);
+        Assert.False(SavedEdit(row).HasSections);
+    }
+
+    [AvaloniaFact]
+    public void A_fight_right_clicked_away_comes_back_when_its_dashed_outline_is_clicked()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = true);
+        KillTimeline timeline = Edit(window, "Inferno");
+        PreviewRun fight = timeline.Preview!.Runs.First(r => r.Kind == RunKind.Fight);
+        timeline.ZoomTo(fight.Span.Start, fight.Span.End);
+        Point on = At(window, timeline, fight.FirstChunk);
+
+        Click(window, on, MouseButton.Right);
+        Assert.DoesNotContain(timeline.Preview!.Runs, r => r.FirstChunk == fight.FirstChunk);
+
+        Click(window, on);
+        Assert.Contains(timeline.Preview!.Runs, r => r.FirstChunk == fight.FirstChunk && r.LastChunk == fight.LastChunk);
+    }
+
+    [AvaloniaFact]
+    public void The_wheel_zooms_around_the_pointer_and_zero_fits_the_clip()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = true);
+        KillTimeline timeline = Edit(window, "Inferno");
+        Assert.False(timeline.IsZoomed);
+
+        Point middle = XOf(window, timeline, 1200);
+        for (int i = 0; i < 6; i++) window.MouseWheel(middle, new Vector(0, 1));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(timeline.IsZoomed);
+        Assert.InRange(1200, timeline.View.Start, timeline.View.End);
+        Assert.True(timeline.View.Length < 300);
+        Button showAll = Find<Button>(window, "ShowAll");
+        Assert.True(showAll.IsVisible);
+
+        showAll.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.False(timeline.IsZoomed);
+        Assert.False(showAll.IsVisible);
+
+        // 0 fits too, once the timeline has focus - and only then, so a 0 typed elsewhere is just a 0.
+        timeline.ZoomTo(1200, 1230);
+        timeline.Focus();
+        window.KeyPress(Key.D0, RawInputModifiers.None, PhysicalKey.Digit0, "0");
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(timeline.IsZoomed);
+    }
+
+    [AvaloniaFact]
+    public void Dragging_a_selected_pieces_edge_outward_keeps_the_chunks_it_grew_over()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = true);
+        KillTimeline timeline = Edit(window, "Inferno");
+        PreviewRun fight = timeline.Preview!.Runs.First(r => r.Kind == RunKind.Fight);
+        timeline.ZoomTo(fight.Span.Start, fight.Span.End + 12);
+
+        Click(window, At(window, timeline, fight.FirstChunk));
+        Assert.NotNull(timeline.Selected);
+
+        // Grab the right edge exactly and pull it two chunks later.
+        Point edge = XOf(window, timeline, fight.Span.End);
+        Drag(window, edge, At(window, timeline, fight.LastChunk + 2));
+
+        Assert.Contains(timeline.Preview!.Runs, r => r.FirstChunk == fight.FirstChunk && r.LastChunk == fight.LastChunk + 2);
     }
 
     [AvaloniaFact]

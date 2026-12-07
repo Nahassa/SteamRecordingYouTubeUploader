@@ -145,6 +145,10 @@ public sealed partial class MainWindow : Window
             box.ValueChanged += (_, _) => { if (!_syncing) RefreshTimeline(); };
         StopBeforeDeaths.IsCheckedChanged += (_, _) => { if (!_syncing) RefreshTimeline(); };
         CutQuiet.IsCheckedChanged += (_, _) => { if (!_syncing) SetCutQuiet(CutQuiet.IsChecked == true); };
+        Timeline.SectionEdited += (_, e) => EditSections(e.Span, e.Action);
+        ResetSections.Click += (_, _) => ResetSectionsOfSelected();
+        ShowAll.Click += (_, _) => Timeline.Fit();
+        Timeline.ViewChanged += (_, _) => ShowAll.IsVisible = Timeline.IsZoomed;
 
         Go.Click += async (_, _) =>
         {
@@ -431,6 +435,7 @@ public sealed partial class MainWindow : Window
                 Length = ClipCut.Classify(clip.Clip.Manifest, Buffer),
             };
             row.Mode = ClipCut.StartingMode(row.Length, Settings.UneditedClipsStartAsKills, _defaultMode);
+            row.IsEdited = _state.Edits.For(clip.Clip.Manifest.Id).HasSections;
             row.Detail = DetailOf(clip);
             row.IsChecked = LaunchSelectionRule.ShouldTick(
                 Settings.LaunchSelection, clip.State == ClipState.New, clip.RecordedAt, now, _previousSessionEnd);
@@ -669,6 +674,38 @@ public sealed partial class MainWindow : Window
         ClipCut.For(listing.Clip.Manifest, Buffer, WindowOptions(),
             _state.Edits.For(listing.Clip.Manifest.Id).CutQuietStretches);
 
+    private ClipEdit EditOf(ClipListing listing) => _state.Edits.For(listing.Clip.Manifest.Id);
+
+    /// <summary>Applies a gesture from the timeline to the selected clip, saves it, and redraws.</summary>
+    private void EditSections(ChunkSpan span, SectionAction action)
+    {
+        if (SelectedRow() is not { Listing: { } listing } row) return;
+
+        ClipEdit edit = EditOf(listing);
+        edit = action switch
+        {
+            SectionAction.Keep => ClipSections.Mark(edit, span, keep: true),
+            SectionAction.Drop => ClipSections.Mark(edit, span, keep: false),
+            _ => ClipSections.Clear(edit, span),
+        };
+
+        StoreEdit(row, listing, edit);
+    }
+
+    private void ResetSectionsOfSelected()
+    {
+        if (SelectedRow() is not { Listing: { } listing } row) return;
+        StoreEdit(row, listing, EditOf(listing).WithoutSections());
+    }
+
+    private void StoreEdit(ClipRow row, ClipListing listing, ClipEdit edit)
+    {
+        _state.Edits.Set(listing.Clip.Manifest.Id, edit);
+        _state.SaveEdits(m => Log(LogLevel.Warning, m));
+        row.IsEdited = edit.HasSections;
+        RefreshTimeline();
+    }
+
     private void SetCutQuiet(bool cut)
     {
         if (SelectedRow() is not { Listing: { } listing }) return;
@@ -845,10 +882,15 @@ public sealed partial class MainWindow : Window
 
         KeptCard.IsVisible = true;
         HighlightWindowOptions options = OptionsFor(listing);
-        HighlightPreview? preview = HighlightPreview.For(listing.Clip, options);
+        ClipEdit edit = EditOf(listing);
+        HighlightPreview? preview = HighlightPreview.For(listing.Clip, options, row.Mode, edit);
         bool cutting = row.Mode == ClipMode.Highlights;
         Timeline.Preview = preview;
-        Timeline.Cutting = cutting;
+        Timeline.Cutting = true;
+        Timeline.ShowsAutomatic = cutting;
+        Timeline.Editable = !_busy;
+        ResetSections.IsVisible = edit.HasSections;
+        EditHint.IsVisible = preview is not null;
 
         _syncing = true;
         try
@@ -868,20 +910,30 @@ public sealed partial class MainWindow : Window
         {
             KeptText.Text = "This clip has no timeline, so its kills cannot be found. A reel of it would be empty.";
         }
+        else if (edit.HasSections)
+        {
+            int pieces = preview.Runs.Count;
+            KeptText.Text = pieces == 0
+                ? "Keeps nothing: every section has been dropped. Reset to automatic to start again."
+                : $"Edited by hand: {pieces} piece(s), about {Clock(preview.KeptSeconds)} of {Clock(preview.Length)}, "
+                  + $"holding {preview.KeptFights} of {preview.Fights.Count} fight(s)"
+                  + (cutting ? "." : ", joined into one file named as this clip.");
+        }
+        else if (!cutting)
+        {
+            KeptText.Text = $"{preview.Fights.Count} fight(s). Set to whole clip, so all {Clock(preview.Length)} is kept, "
+                + "to Steam's own trim. Mark sections to keep only those.";
+        }
         else if (preview.Fights.Count == 0)
         {
-            KeptText.Text = "No kills recorded in this clip.";
+            KeptText.Text = "No kills recorded in this clip. Mark sections by hand to keep anything.";
         }
-        else if (cutting)
+        else
         {
             KeptText.Text = preview.KeptFights == 0
                 ? $"Keeps nothing: no round reaches {options.MinimumKillsPerRound} kills. {preview.Fights.Count} fight(s) in the clip."
                 : $"Keeps {preview.KeptFights} of {preview.Fights.Count} fight(s), about {Clock(preview.KeptSeconds)} of {Clock(preview.Length)}. "
                   + "An estimate: the cut lands on Steam's keyframes." + shortNote;
-        }
-        else
-        {
-            KeptText.Text = $"{preview.Fights.Count} fight(s). Set to whole clip, so all {Clock(preview.Length)} is kept.";
         }
     }
 
@@ -966,7 +1018,7 @@ public sealed partial class MainWindow : Window
                     ticked.Where(r => r.Mode == ClipMode.Highlights).Select(r => r.Listing!).ToList(),
                     ticked.Where(r => r.Mode == ClipMode.Whole).Select(r => r.Listing!).ToList(),
                     join, Settings, _state.Processed, WindowOptions(), youtube, progress, _cancellation.Token,
-                    OptionsFor);
+                    OptionsFor, EditOf);
             }
             else
             {
@@ -1006,7 +1058,8 @@ public sealed partial class MainWindow : Window
         Upload.IsEnabled = !busy;
         SourceSteam.IsEnabled = SourceExported.IsEnabled = !busy;
         FolderChip.IsEnabled = SettingsButton.IsEnabled = MoreButton.IsEnabled = !busy;
-        NameBox.IsEnabled = ResetName.IsEnabled = !busy;
+        NameBox.IsEnabled = ResetName.IsEnabled = ResetSections.IsEnabled = !busy;
+        Timeline.Editable = CutQuiet.IsEnabled = !busy;
         Go.Classes.Set("stop", busy);
         Cursor = busy ? new Cursor(StandardCursorType.AppStarting) : Cursor.Default;
         UpdateRunPanel();

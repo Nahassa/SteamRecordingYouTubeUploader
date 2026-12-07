@@ -46,6 +46,15 @@ public sealed class ClipRow : INotifyPropertyChanged
     public bool ShowPending => Status.PendingUpload;
     public bool ShowMissing => Status.OutputMissing;
 
+    /// <summary>Sections marked or dropped by hand, so the row says its output is not the automatic one.</summary>
+    public bool IsEdited
+    {
+        get => _edited;
+        set { if (_edited == value) return; _edited = value; Raise(); }
+    }
+
+    private bool _edited;
+
     /// <summary>Recorded, for exported files the file's write time.</summary>
     public required DateTimeOffset RecordedAt { get; init; }
 

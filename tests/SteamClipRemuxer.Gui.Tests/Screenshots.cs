@@ -74,6 +74,51 @@ public class Screenshots : IDisposable
     [AvaloniaFact]
     public void Main_window_light() => Save(Main(ThemeVariant.Light), "main-light");
 
+    /// <summary>
+    /// A match reel being edited: zoomed in on a fight, the fight dropped (dashed), and a section
+    /// marked by hand after it, selected with its edge handles.
+    /// </summary>
+    [AvaloniaFact]
+    public void Main_window_editing_dark()
+    {
+        MainWindow window = Main(ThemeVariant.Dark);
+        var list = window.FindControl<ListBox>("Clips")!;
+        var rows = ((IEnumerable<ClipRow>)list.ItemsSource!).ToList();
+        list.SelectedItem = rows.Single(r => r.Detail.StartsWith("Inferno", StringComparison.Ordinal));
+        Settle();
+        window.FindControl<ScrollViewer>("InspectorScroll")!.ScrollToEnd();
+        Settle();
+
+        var timeline = window.FindControl<KillTimeline>("Timeline")!;
+        var fight = timeline.Preview!.Runs.Where(r => r.Kind == Core.Steam.RunKind.Fight).Skip(1).First();
+        timeline.ZoomTo(fight.Span.Start - 6, fight.Span.End + 30);
+        Settle();
+
+        Avalonia.Point Spot(double seconds)
+        {
+            var view = timeline.View;
+            double x = (seconds - view.Start) * timeline.Bounds.Width / view.Length;
+            return timeline.TranslatePoint(new Avalonia.Point(x, timeline.Bounds.Height / 2), window)!.Value;
+        }
+
+        // Drop the fight: it stays on the strip, dashed, to be clicked back.
+        window.MouseDown(Spot(fight.Span.Start + 1.5), Avalonia.Input.MouseButton.Right);
+        window.MouseUp(Spot(fight.Span.Start + 1.5), Avalonia.Input.MouseButton.Right);
+        Settle();
+
+        // Mark a section after it, and leave that selected with its edge handles showing.
+        Avalonia.Point from = Spot(fight.Span.End + 7.5), to = Spot(fight.Span.End + 22.5);
+        window.MouseDown(from, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(to);
+        window.MouseUp(to, Avalonia.Input.MouseButton.Left);
+        Settle();
+        window.MouseDown(Spot(fight.Span.End + 13.5), Avalonia.Input.MouseButton.Left);
+        window.MouseUp(Spot(fight.Span.End + 13.5), Avalonia.Input.MouseButton.Left);
+        Settle();
+
+        Save(window, "main-editing-dark");
+    }
+
     /// <summary>An unedited two-minute clip, cut to its kills, with the per-clip choice showing.</summary>
     [AvaloniaFact]
     public void Main_window_short_reel_dark()

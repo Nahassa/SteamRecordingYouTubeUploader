@@ -165,6 +165,7 @@
                     <Border Classes="pill" IsVisible="{Binding ShowUploaded}"><TextBlock Text="Uploaded" Foreground="{DynamicResource PillUp}" /></Border>
                     <Border Classes="pill" IsVisible="{Binding ShowPending}"><TextBlock Text="Pending upload" Foreground="{DynamicResource PillWait}" /></Border>
                     <Border Classes="pill" IsVisible="{Binding ShowMissing}"><TextBlock Text="Output missing" Foreground="{DynamicResource PillWarn}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding IsEdited}" ToolTip.Tip="Sections marked or dropped by hand."><TextBlock Text="Edited" Foreground="{DynamicResource Example}" /></Border>
                     <Border Classes="seg small" IsVisible="{Binding IsSteamClip}" Margin="6,0,0,0"
                             ToolTip.Tip="What this clip becomes: the whole clip, or a reel of its kills. Each clip has its own.">
                       <StackPanel Orientation="Horizontal">
@@ -226,8 +227,19 @@
 
           <Border x:Name="KeptCard" Classes="card" IsVisible="False">
             <StackPanel Spacing="6">
-              <TextBlock Classes="key" Text="What gets kept" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="key" Text="What gets kept" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="ShowAll" Classes="quiet" Content="Show all" IsVisible="False" Padding="8,2" FontSize="11"
+                          ToolTip.Tip="Zoom back out to the whole clip (0 on the timeline)." />
+                  <Button x:Name="ResetSections" Classes="quiet" Content="Reset to automatic" IsVisible="False"
+                          Padding="8,2" FontSize="11"
+                          ToolTip.Tip="Forget the sections marked and dropped by hand on this clip." />
+                </StackPanel>
+              </Grid>
               <local:KillTimeline x:Name="Timeline" />
+              <TextBlock x:Name="EditHint" Classes="mute" FontSize="11"
+                         Text="Scroll to zoom, Shift+scroll to pan. Drag across to keep a section. Click a piece, then Delete or right-click, to drop it; drag its edges to move them. Dashed pieces were dropped: click to bring them back. Everything snaps to Steam's 3-second chunks." />
               <TextBlock x:Name="KeptText" Classes="mute" />
               <CheckBox x:Name="CutQuiet" Content="Cut the quiet stretches between kills" IsVisible="False"
                         ToolTip.Tip="Off: each round is one piece, from its first kill to its last. On: only the fights, with the time between them dropped. Saved for this clip." />
