@@ -764,7 +764,8 @@ public sealed class ClipBatchService
         bool joinAcrossClips = false,
         IYouTubeUploader? youtube = null,
         IProgress<BatchProgress>? progress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Func<ClipListing, HighlightWindowOptions>? optionsFor = null)
     {
         var options = new RemuxOptions
         {
@@ -826,7 +827,7 @@ public sealed class ClipBatchService
                 {
                     ClipHighlightResult cut = await _highlights
                         .CutAsync(listing.Clip, Path.Combine(workspace, $"clip{i:00}"),
-                            options, windowOptions, cutProgress, ct)
+                            options, optionsFor?.Invoke(listing) ?? windowOptions, cutProgress, ct)
                         .ConfigureAwait(false);
 
                     if (cut.Parts.Count == 0)

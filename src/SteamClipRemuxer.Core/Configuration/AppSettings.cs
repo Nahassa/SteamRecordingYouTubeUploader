@@ -77,6 +77,13 @@ public sealed class AppSettings
     /// <summary>"Kill highlights only" on the main window, remembered between sessions.</summary>
     public bool KillHighlightsOnly { get; set; }
 
+    /// <summary>
+    /// Clips left at exactly the recording buffer length - never trimmed in Steam - start cut
+    /// down to their kills instead of in the remembered mode. Clips trimmed in Steam start whole:
+    /// someone already chose what to keep.
+    /// </summary>
+    public bool UneditedClipsStartAsKills { get; set; } = true;
+
     /// <summary>"Stop before deaths" on the main window, remembered between sessions.</summary>
     public bool StopBeforeDeaths { get; set; }
 

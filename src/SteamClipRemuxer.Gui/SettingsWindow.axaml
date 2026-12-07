@@ -129,6 +129,8 @@
           <TextBlock Classes="mute" Text="What the main window's boxes start at; each can still be changed for one run. 0 turns the intro or outro off, and neither repeats footage a fight already shows." />
           <CheckBox x:Name="IncludeWarmup" Content="Include kills from warmup" Margin="0,8,0,0" />
           <TextBlock Classes="mute" Text="Off by default: on a clip of a whole map, warmup kills come first, so the reel opened on warmup." />
+          <CheckBox x:Name="UneditedAsKills" Content="Start unedited clips as kill highlights" Margin="0,8,0,0" />
+          <TextBlock Classes="mute" Text="A clip exactly as long as Steam's recording buffer has not been trimmed in Steam, so it is mostly the footage around the moment. Clips trimmed in Steam start whole. A short clip counts every kill and has no intro or outro, whatever the boxes above say." />
         </StackPanel>
 
         <!-- Naming: three groups, each with its file name and title together. -->

@@ -92,6 +92,9 @@ public sealed class ClipRow : INotifyPropertyChanged
 
     public string ModeText => Mode == ClipMode.Highlights ? "Highlights" : "Whole clip";
 
+    /// <summary>Trimmed in Steam, unedited, or a whole match. Decides how a reel of it is cut.</summary>
+    public SteamClipRemuxer.Core.Highlights.ClipLength Length { get; init; }
+
     /// <summary>The name the output will be given, which is also what a rename edits.</summary>
     public string Name
     {

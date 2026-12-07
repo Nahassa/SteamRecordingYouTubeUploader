@@ -107,8 +107,15 @@ A clip already remuxed or uploaded is never ticked for you.
 the same switch under *This clip becomes* beside the preview for the selected clip. One run can
 cut a whole-map clip into a reel and remux a short clip of a single moment as it is. The *All
 ticked: Whole clip | Kill highlights* switch at the bottom sets every ticked clip at once, shows
-*Mixed* when they differ, and is remembered as the mode new clips start in. Exported
+*Mixed* when they differ, and is remembered as the mode new matches start in. Exported
 files are always whole.
+
+What a clip starts as depends on its length against Steam's recording buffer (*Max clip length*,
+120 seconds by default). A clip **exactly** that long was never trimmed in Steam, so it is mostly
+footage around the moment: it starts as **Highlights**. A clip **shorter** than the buffer was
+trimmed in Steam, so someone already chose what to keep: it starts **Whole**. A clip **longer**
+than the buffer is a match, and starts in the remembered mode. Untick *Start unedited clips as
+kill highlights* under Settings → Highlights to have unedited clips follow the remembered mode too.
 
 **Right panel.** The preview shows the clip at its display aspect. *This clip becomes* gives
 the file name and YouTube title for the clip's current mode, from the same code the run uses. Edit
@@ -159,6 +166,14 @@ The switch is deliberately not saved: it resets each time the app starts.
 Set a clip to **Highlights** and it is cut down to the fights in it, dropping everything between
 them. Steam clips only — the kill times come out of the clip's timeline, and an exported file does
 not have one.
+
+**A short clip is one moment, so it is cut as one.** A clip no longer than the buffer counts every
+kill and has no intro or outro, whatever the run panel says; those boxes are for whole matches and
+hide when only short clips are being cut. By default it keeps each round in one piece, from the
+first kill to the last, so an ace with a quiet stretch in it plays as one moment. Tick **Cut the
+quiet stretches between kills** under the timeline to drop that time instead. That choice is per
+clip, saved with the clip, and also works the other way round: a match reel cuts the quiet
+stretches by default, and unticking it keeps each of its rounds whole.
 
 In the run panel: **Stop before deaths** ends a run before you get killed rather than carrying past it,
 and **Min kills/round** keeps only rounds where that many of your kills are inside the clip.
@@ -400,7 +415,7 @@ settings live in `%APPDATA%\SteamClipRemuxer`.
 src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamClipRemuxer.Cli/     sclip
 src/SteamClipRemuxer.Gui/     Avalonia window
-tests/                       Core: 500 tests; GUI: 18 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 523 tests; GUI: 21 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

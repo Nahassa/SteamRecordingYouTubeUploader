@@ -82,6 +82,8 @@
                         Margin="0,0,14,6" VerticalAlignment="Center"
                         ToolTip.Tip="Join the ticked clips into one video. Reels and whole clips are joined separately." />
           <StackPanel x:Name="CuttingOptions" Orientation="Horizontal" Spacing="14" Margin="0,0,14,6">
+            <!-- For whole matches. A clip no longer than Steam's buffer counts every kill and has no intro or outro. -->
+            <StackPanel x:Name="MatchOptions" Orientation="Horizontal" Spacing="14">
             <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <TextBlock Classes="mute" Text="Min kills" VerticalAlignment="Center" />
               <NumericUpDown x:Name="MinKills" Minimum="1" Maximum="5" Increment="1" FormatString="0"
@@ -96,6 +98,7 @@
               <TextBlock Classes="mute" Text="Outro" VerticalAlignment="Center" />
               <NumericUpDown x:Name="Outro" Minimum="0" Maximum="120" Increment="3" FormatString="0 s" Width="104"
                              ToolTip.Tip="Seconds from the very end of the clip - the final scoreboard - kept after the last fight. 0 for none." />
+            </StackPanel>
             </StackPanel>
             <CheckBox x:Name="StopBeforeDeaths" Content="Stop before deaths" VerticalAlignment="Center" />
           </StackPanel>
@@ -182,7 +185,7 @@
       <GridSplitter Grid.Column="1" Background="{DynamicResource Line}" ResizeDirection="Columns" Width="1" Margin="1,0,2,0" />
 
       <!-- 6, 7: what the selected clip becomes. -->
-      <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+      <ScrollViewer x:Name="InspectorScroll" Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
         <StackPanel x:Name="Inspector" Margin="14" Spacing="12">
           <Border CornerRadius="8" ClipToBounds="True" Background="Black" MaxHeight="230" HorizontalAlignment="Left">
             <Viewbox Stretch="Uniform">
@@ -226,6 +229,8 @@
               <TextBlock Classes="key" Text="What gets kept" />
               <local:KillTimeline x:Name="Timeline" />
               <TextBlock x:Name="KeptText" Classes="mute" />
+              <CheckBox x:Name="CutQuiet" Content="Cut the quiet stretches between kills" IsVisible="False"
+                        ToolTip.Tip="Off: each round is one piece, from its first kill to its last. On: only the fights, with the time between them dropped. Saved for this clip." />
             </StackPanel>
           </Border>
         </StackPanel>

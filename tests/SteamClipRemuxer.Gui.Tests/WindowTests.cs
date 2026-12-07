@@ -161,6 +161,48 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void An_unedited_clip_starts_as_kills_and_a_trimmed_one_whole()
+    {
+        var day = new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
+        _library.Write(new SampleLibrary.Sample("Overpass", 730, day.AddHours(23), 120,
+            new[] { (1, 70.0, 1), (1, 95, 2) }, Avalonia.Media.Color.Parse("#556677")));
+
+        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        List<ClipRow> rows = Rows(window);
+
+        Assert.Equal(ClipMode.Highlights, rows.Single(r => r.Detail.StartsWith("Overpass", StringComparison.Ordinal)).Mode);
+        Assert.Equal(ClipMode.Whole, rows.Single(r => r.Detail.StartsWith("Dust II", StringComparison.Ordinal)).Mode);
+        Assert.Equal(ClipMode.Whole, rows.Single(r => r.Detail.StartsWith("Inferno", StringComparison.Ordinal)).Mode);
+    }
+
+    [AvaloniaFact]
+    public void A_short_reel_keeps_its_round_whole_until_told_to_cut_the_quiet_stretches()
+    {
+        var day = new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
+        _library.Write(new SampleLibrary.Sample("Overpass", 730, day.AddHours(23), 120,
+            new[] { (1, 70.0, 1), (1, 95, 2) }, Avalonia.Media.Color.Parse("#556677")));
+
+        MainWindow window = Open();
+        ClipRow row = Rows(window).Single(r => r.Detail.StartsWith("Overpass", StringComparison.Ordinal));
+        Find<ListBox>(window, "Clips").SelectedItem = row;
+        Settle(window);
+
+        KillTimeline timeline = Find<KillTimeline>(window, "Timeline");
+        CheckBox cutQuiet = Find<CheckBox>(window, "CutQuiet");
+        Assert.True(cutQuiet.IsVisible);
+        Assert.False(cutQuiet.IsChecked);
+        Assert.Single(timeline.Preview!.Runs);
+
+        cutQuiet.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(2, timeline.Preview!.Runs.Count);
+        Assert.True(_library.State().Edits.Count == 0, "a fresh state reads nothing until loaded");
+        Assert.True(Core.Configuration.ClipEdits.Load(Path.Combine(_library.Data, "edits.json"))
+            .For(row.Listing!.Clip.Manifest.Id).CutQuietStretches);
+    }
+
+    [AvaloniaFact]
     public void Selecting_a_clip_shows_what_it_becomes_and_what_is_kept()
     {
         MainWindow window = Open(s => s.KillHighlightsOnly = true);

@@ -70,14 +70,15 @@ public static class MixedRun
         HighlightWindowOptions windowOptions,
         IYouTubeUploader? youtube = null,
         IProgress<BatchProgress>? progress = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Func<ClipListing, HighlightWindowOptions>? optionsFor = null)
     {
         var outcomes = new List<ClipOutcome>();
 
         if (highlights.Count > 0)
         {
             outcomes.AddRange(await batch
-                .RunHighlightsAsync(highlights, settings, processed, windowOptions, join, youtube, progress, ct)
+                .RunHighlightsAsync(highlights, settings, processed, windowOptions, join, youtube, progress, ct, optionsFor)
                 .ConfigureAwait(false));
         }
 

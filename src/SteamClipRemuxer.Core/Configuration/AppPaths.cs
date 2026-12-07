@@ -26,5 +26,8 @@ public static class AppPaths
     /// </summary>
     public static string ClipNamesFile => Path.Combine(DataDirectory, "clip_names.json");
 
+    /// <summary>Per-clip editing choices. See ClipEdits.</summary>
+    public static string ClipEditsFile => Path.Combine(DataDirectory, "clip_edits.json");
+
     public static void EnsureCreated() => Directory.CreateDirectory(DataDirectory);
 }

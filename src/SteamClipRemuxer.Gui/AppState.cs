@@ -11,10 +11,12 @@ public sealed class AppState
     public required AppSettings Settings { get; init; }
     public required ProcessedClipLog Processed { get; init; }
     public required ClipNames Names { get; init; }
+    public ClipEdits Edits { get; init; } = new();
 
     /// <summary>Null means the real file under <see cref="AppPaths.DataDirectory"/>.</summary>
     public string? SettingsPath { get; init; }
     public string? NamesPath { get; init; }
+    public string? EditsPath { get; init; }
 
     /// <summary>False in tests: nothing is restored from, or sent to, YouTube.</summary>
     public bool UseYouTube { get; init; } = true;
@@ -32,6 +34,7 @@ public sealed class AppState
             Settings = AppSettings.Load(onError: warnings.Add),
             Processed = ProcessedClipLog.Load(onError: warnings.Add),
             Names = ClipNames.Load(onError: warnings.Add),
+            Edits = ClipEdits.Load(onError: warnings.Add),
         };
 
         state.LoadWarnings.AddRange(warnings);
@@ -41,4 +44,6 @@ public sealed class AppState
     public void SaveSettings(Action<string> onError) => Settings.Save(SettingsPath, onError);
 
     public void SaveNames(Action<string> onError) => Names.Save(NamesPath, onError);
+
+    public void SaveEdits(Action<string> onError) => Edits.Save(EditsPath, onError);
 }

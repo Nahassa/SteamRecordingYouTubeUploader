@@ -24,8 +24,8 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 500 tests
-dotnet test tests/SteamClipRemuxer.Gui.Tests   # 18 headless window tests
+dotnet test tests/SteamClipRemuxer.Core.Tests  # 523 tests
+dotnet test tests/SteamClipRemuxer.Gui.Tests   # 21 headless window tests
 SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
 ```
 
@@ -59,6 +59,22 @@ This is the whole point of the tool, and almost every design decision follows fr
   and deleted; `UploadPayload` keeps the upload path, the archive path and the temporary as
   three separate values precisely so they cannot be confused. `ArchivePath` is always the
   lossless file. `ArchiveInvariantTests` reads the bytes back off disk to prove it.
+
+## A real clip folder, and what it showed
+
+`tests/SteamClipRemuxer.Core.Tests/Fixtures/clip_730_20261204_170544/` is a real clip trimmed in
+Steam to 52.839s: `clip.pb`, `session.mpd`, the timeline (other players renamed Bot1-Bot5) and the
+two init segments. No video; tests write one-byte stand-ins for the chunks. Measured on it:
+
+- Steam never cuts inside a chunk. It keeps every 3-second chunk the clip touches, renumbered from
+  1, and records the exact start and length beside them. Chunk 1 began 2.158s before the clip.
+- `session.mpd` `Period@start` is the clip start in the video clock: clip.pb start (229143 ms)
+  minus the video offset (25941 ms), exactly. `mediaPresentationDuration` is the clip length.
+- clip.pb holds the length twice: session block field 4 and, inside it, video block field 3.
+  Top-level field 2 is the start, field 4 the app id again. Top-level field 6 is the byte size of everything in the folder except clip.pb.
+  Field 7 is Steam's name in local time; the folder name is the save time in UTC.
+- Steam's 3-second grid is offset by hundredths (chunk 1 at 201.044s), so locate chunks from
+  their `tfdt`, not from arithmetic.
 
 ## Verify before trusting, and before destroying
 

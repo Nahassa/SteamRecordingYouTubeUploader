@@ -1,0 +1,164 @@
+{
+	"daterecorded": "1796398764",
+	"starttime": "0",
+	"entries": [
+		{
+			"id": "206",
+			"time": "20783",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "207",
+			"time": "24526",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "208",
+			"time": "147968",
+			"type": "gamemode",
+			"mode": 4
+		}
+,
+		{
+			"id": "209",
+			"time": "151358",
+			"type": "gamemode",
+			"mode": 1
+		}
+,
+		{
+			"id": "210",
+			"time": "170407",
+			"type": "event",
+			"title": "You were killed by Bot1",
+			"description": "with the USP-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "211",
+			"time": "199278",
+			"type": "event",
+			"title": "Start of round 1",
+			"description": "Dust II",
+			"icon": "cs2_1",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "212",
+			"time": "194278",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "214",
+			"time": "194287",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "215",
+			"time": "234402",
+			"type": "event",
+			"title": "You killed Bot1",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "216",
+			"time": "241527",
+			"type": "event",
+			"title": "You killed Bot2",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "217",
+			"time": "250152",
+			"type": "event",
+			"title": "You killed Bot3",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "218",
+			"time": "265979",
+			"type": "event",
+			"title": "You killed Bot4",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "219",
+			"time": "275262",
+			"type": "event",
+			"title": "You killed Bot5",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "220",
+			"time": "282168",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "You planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 500,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "221",
+			"time": "287278",
+			"type": "event",
+			"title": "Start of round 2",
+			"description": "Dust II",
+			"icon": "cs2_2",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "222",
+			"time": "282278",
+			"type": "state_description",
+			"title": "Round 2"
+		}
+
+	]
+
+}

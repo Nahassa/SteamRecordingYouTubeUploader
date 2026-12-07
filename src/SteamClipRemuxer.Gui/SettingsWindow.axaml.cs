@@ -256,6 +256,7 @@ public sealed partial class SettingsWindow : Window
         Intro.Value = Math.Clamp(_settings.HighlightIntroSeconds, 0, 120);
         Outro.Value = Math.Clamp(_settings.HighlightOutroSeconds, 0, 120);
         IncludeWarmup.IsChecked = _settings.HighlightIncludeWarmup;
+        UneditedAsKills.IsChecked = _settings.UneditedClipsStartAsKills;
 
         ClipFileName.Text = _settings.ClipFileNameTemplate;
         ClipTitle.Text = _settings.YouTubeClipTitleTemplate;
@@ -304,6 +305,7 @@ public sealed partial class SettingsWindow : Window
         _settings.HighlightIntroSeconds = (int)(Intro.Value ?? 0);
         _settings.HighlightOutroSeconds = (int)(Outro.Value ?? 0);
         _settings.HighlightIncludeWarmup = IncludeWarmup.IsChecked == true;
+        _settings.UneditedClipsStartAsKills = UneditedAsKills.IsChecked == true;
 
         // A blank box means "give me the default back", not "name every file Clip".
         _settings.ClipFileNameTemplate = Or(ClipFileName, ClipNaming.DefaultTemplate);

@@ -39,6 +39,16 @@ public sealed record HighlightWindowOptions
 
     /// <summary>Keep kills made in warmup, outside the match. See HighlightSelector.Engagements.</summary>
     public bool IncludeWarmup { get; init; }
+
+    /// <summary>
+    /// Keep each round in one piece, from the window around its first kill to the window around
+    /// its last, rather than cutting the quiet stretches between fights. An ace with a fifteen
+    /// second gap in it plays as one moment; cut, it plays as two.
+    ///
+    /// Still bounded by the round: two rounds are never joined, for the same reason
+    /// <see cref="ChunkWindows"/> never merges across them.
+    /// </summary>
+    public bool KeepRoundsWhole { get; init; }
 }
 
 /// <summary>What a run of chunks is there for.</summary>
@@ -214,7 +224,7 @@ public static class ChunkWindows
             });
         }
 
-        IReadOnlyList<ChunkRun> fights = Merge(runs);
+        IReadOnlyList<ChunkRun> fights = Merge(runs, options.KeepRoundsWhole);
 
         // An intro and outro frame the fights; with no fights there is no reel to frame.
         if (fights.Count == 0) return fights;
@@ -382,8 +392,11 @@ public static class ChunkWindows
     /// Joins runs that touch or overlap. Runs from different rounds are left alone even when
     /// adjacent, because welding them together is exactly how the buy time between two rounds
     /// gets back into the reel.
+    ///
+    /// With <paramref name="keepRoundsWhole"/>, runs of the same round are joined across any gap,
+    /// so the quiet stretch between two fights stays in.
     /// </summary>
-    private static IReadOnlyList<ChunkRun> Merge(List<ChunkRun> runs)
+    private static IReadOnlyList<ChunkRun> Merge(List<ChunkRun> runs, bool keepRoundsWhole)
     {
         var merged = new List<ChunkRun>();
 
@@ -393,7 +406,7 @@ public static class ChunkWindows
 
             if (previous is not null
                 && previous.Round == run.Round
-                && run.FirstIndex <= previous.LastIndex + 1)
+                && (keepRoundsWhole || run.FirstIndex <= previous.LastIndex + 1))
             {
                 merged[^1] = previous with
                 {

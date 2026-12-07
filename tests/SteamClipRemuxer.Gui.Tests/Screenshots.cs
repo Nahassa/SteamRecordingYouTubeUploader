@@ -74,6 +74,23 @@ public class Screenshots : IDisposable
     [AvaloniaFact]
     public void Main_window_light() => Save(Main(ThemeVariant.Light), "main-light");
 
+    /// <summary>An unedited two-minute clip, cut to its kills, with the per-clip choice showing.</summary>
+    [AvaloniaFact]
+    public void Main_window_short_reel_dark()
+    {
+        var day = new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
+        _library.Write(new SampleLibrary.Sample("Overpass", 730, day.AddHours(23), 120,
+            new[] { (1, 70.0, 1), (1, 95, 2) }, Avalonia.Media.Color.Parse("#556677")));
+
+        MainWindow window = Main(ThemeVariant.Dark);
+        var list = window.FindControl<ListBox>("Clips")!;
+        var rows = ((IEnumerable<ClipRow>)list.ItemsSource!).ToList();
+        list.SelectedItem = rows.Single(r => r.Detail.StartsWith("Overpass", StringComparison.Ordinal));
+        Settle();
+        window.FindControl<ScrollViewer>("InspectorScroll")?.ScrollToEnd();
+        Save(window, "main-short-reel-dark");
+    }
+
     [AvaloniaFact]
     public void Settings_naming_dark()
     {

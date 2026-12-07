@@ -73,6 +73,7 @@ public sealed class SampleLibrary : IDisposable
             Names = new ClipNames(),
             SettingsPath = Path.Combine(Data, "settings.json"),
             NamesPath = Path.Combine(Data, "names.json"),
+            EditsPath = Path.Combine(Data, "edits.json"),
             UseYouTube = false,
         };
     }

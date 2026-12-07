@@ -34,6 +34,35 @@ public class ChunkWindowTests
             options ?? new HighlightWindowOptions { Lead = TimeSpan.Zero, Tail = TimeSpan.Zero });
 
     [Fact]
+    public void Keeping_rounds_whole_fills_the_gap_between_fights_of_one_round()
+    {
+        var fights = new[] { Fight(1, round: 1), Fight(13, round: 1) };
+
+        Assert.Equal(2, Plan(fights).Count);
+
+        ChunkRun run = Assert.Single(Plan(fights, new HighlightWindowOptions
+        {
+            Lead = TimeSpan.Zero, Tail = TimeSpan.Zero, KeepRoundsWhole = true,
+        }));
+        Assert.Equal(1, run.FirstIndex);
+        Assert.Equal(5, run.LastIndex);
+        Assert.Equal(2, run.Engagements.Count);
+    }
+
+    [Fact]
+    public void Keeping_rounds_whole_still_never_joins_two_rounds()
+    {
+        var fights = new[] { Fight(1, round: 1), Fight(13, round: 2) };
+
+        IReadOnlyList<ChunkRun> runs = Plan(fights, new HighlightWindowOptions
+        {
+            Lead = TimeSpan.Zero, Tail = TimeSpan.Zero, KeepRoundsWhole = true,
+        });
+
+        Assert.Equal(new[] { (1, 1), (5, 5) }, runs.Select(r => (r.FirstIndex, r.LastIndex)).ToArray());
+    }
+
+    [Fact]
     public void A_kill_in_the_middle_of_a_chunk_keeps_that_whole_chunk()
     {
         // Three seconds is the finest a copy can cut: Steam writes one keyframe per chunk.

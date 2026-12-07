@@ -144,6 +144,7 @@ public sealed partial class MainWindow : Window
         foreach (NumericUpDown box in new[] { MinKills, Intro, Outro })
             box.ValueChanged += (_, _) => { if (!_syncing) RefreshTimeline(); };
         StopBeforeDeaths.IsCheckedChanged += (_, _) => { if (!_syncing) RefreshTimeline(); };
+        CutQuiet.IsCheckedChanged += (_, _) => { if (!_syncing) SetCutQuiet(CutQuiet.IsChecked == true); };
 
         Go.Click += async (_, _) =>
         {
@@ -427,8 +428,9 @@ public sealed partial class MainWindow : Window
                 Listing = clip,
                 RecordedAt = clip.RecordedAt,
                 LengthText = Clock(clip.Clip.Manifest.Duration.TotalSeconds),
-                Mode = _defaultMode,
+                Length = ClipCut.Classify(clip.Clip.Manifest, Buffer),
             };
+            row.Mode = ClipCut.StartingMode(row.Length, Settings.UneditedClipsStartAsKills, _defaultMode);
             row.Detail = DetailOf(clip);
             row.IsChecked = LaunchSelectionRule.ShouldTick(
                 Settings.LaunchSelection, clip.State == ClipState.New, clip.RecordedAt, now, _previousSessionEnd);
@@ -643,6 +645,7 @@ public sealed partial class MainWindow : Window
         }
 
         CuttingOptions.IsVisible = steam && (reels > 0 || (ticked.Count == 0 && _defaultMode == ClipMode.Highlights));
+        MatchOptions.IsVisible = reels == 0 || ticked.Any(r => r.Mode == ClipMode.Highlights && !ClipCut.IsShort(r.Length));
 
         SelectText.Text = ticked.Count == 0 ? "Select" : $"Select  ·  {ticked.Count} ticked";
 
@@ -656,6 +659,27 @@ public sealed partial class MainWindow : Window
             Go.Content = MixedRun.Describe(reels, whole, Join.IsChecked == true);
             Go.IsEnabled = ticked.Count > 0;
         }
+    }
+
+    /// <summary>Steam's recording buffer: an untouched clip is exactly this long.</summary>
+    private TimeSpan Buffer => TimeSpan.FromSeconds(Math.Max(1, Settings.MaxClipSeconds));
+
+    /// <summary>How this one clip is cut: the run panel's options, adjusted for its length and its own choices.</summary>
+    private HighlightWindowOptions OptionsFor(ClipListing listing) =>
+        ClipCut.For(listing.Clip.Manifest, Buffer, WindowOptions(),
+            _state.Edits.For(listing.Clip.Manifest.Id).CutQuietStretches);
+
+    private void SetCutQuiet(bool cut)
+    {
+        if (SelectedRow() is not { Listing: { } listing }) return;
+
+        string id = listing.Clip.Manifest.Id;
+        bool byDefault = ClipCut.CutsQuietByDefault(ClipCut.Classify(listing.Clip.Manifest, Buffer));
+
+        // Stored only when it differs from the default, so a later change of default still reaches it.
+        _state.Edits.Set(id, _state.Edits.For(id) with { CutQuietStretches = cut == byDefault ? null : cut });
+        _state.SaveEdits(m => Log(LogLevel.Warning, m));
+        RefreshTimeline();
     }
 
     private HighlightWindowOptions WindowOptions() => new()
@@ -820,10 +844,25 @@ public sealed partial class MainWindow : Window
         }
 
         KeptCard.IsVisible = true;
-        HighlightPreview? preview = HighlightPreview.For(listing.Clip, WindowOptions());
+        HighlightWindowOptions options = OptionsFor(listing);
+        HighlightPreview? preview = HighlightPreview.For(listing.Clip, options);
         bool cutting = row.Mode == ClipMode.Highlights;
         Timeline.Preview = preview;
         Timeline.Cutting = cutting;
+
+        _syncing = true;
+        try
+        {
+            CutQuiet.IsVisible = cutting && preview is { Fights.Count: > 0 };
+            CutQuiet.IsChecked = !options.KeepRoundsWhole;
+            CutQuiet.IsEnabled = !_busy;
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
+        string shortNote = ClipCut.IsShort(row.Length) ? " A short clip: every kill counts, with no intro or outro." : "";
 
         if (preview is null)
         {
@@ -836,9 +875,9 @@ public sealed partial class MainWindow : Window
         else if (cutting)
         {
             KeptText.Text = preview.KeptFights == 0
-                ? $"Keeps nothing: no round reaches {(int)(MinKills.Value ?? 1)} kills. {preview.Fights.Count} fight(s) in the clip."
+                ? $"Keeps nothing: no round reaches {options.MinimumKillsPerRound} kills. {preview.Fights.Count} fight(s) in the clip."
                 : $"Keeps {preview.KeptFights} of {preview.Fights.Count} fight(s), about {Clock(preview.KeptSeconds)} of {Clock(preview.Length)}. "
-                  + "An estimate: the cut lands on Steam's keyframes.";
+                  + "An estimate: the cut lands on Steam's keyframes." + shortNote;
         }
         else
         {
@@ -926,7 +965,8 @@ public sealed partial class MainWindow : Window
                     _clipBatch,
                     ticked.Where(r => r.Mode == ClipMode.Highlights).Select(r => r.Listing!).ToList(),
                     ticked.Where(r => r.Mode == ClipMode.Whole).Select(r => r.Listing!).ToList(),
-                    join, Settings, _state.Processed, WindowOptions(), youtube, progress, _cancellation.Token);
+                    join, Settings, _state.Processed, WindowOptions(), youtube, progress, _cancellation.Token,
+                    OptionsFor);
             }
             else
             {
