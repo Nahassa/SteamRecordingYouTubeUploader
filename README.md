@@ -218,6 +218,32 @@ everything there.
 Untouched clips are where this pays off most, and they are exactly what the duration threshold
 hides — so Settings has **Also list clips at or above the threshold** to bring them back.
 
+### Picking the pieces by hand
+
+The strip under **What gets kept** is editable, on a whole clip as much as on a reel. What it shows
+is exactly what the run will cut.
+
+- **Drag across it** to keep a section. On a reel the section is added to the automatic cut; on a
+  whole clip, marking any section means only the marked sections are kept, and they are **joined
+  into one file**.
+- **Click a piece** to select it, then press **Delete** (or right-click it) to drop it. A dropped
+  automatic piece stays on the strip with a dashed outline; click it to bring it back.
+- **Drag a selected piece's edges** to move them.
+- **Scroll** to zoom around the pointer, **Shift+scroll** to pan, **0** or **Show all** to fit the
+  whole clip again. A 38-minute match is 765 chunks; zoomed in, each one is drawn.
+- **Reset to automatic** forgets the hand edits for that clip.
+
+Everything snaps to Steam's 3-second chunks, for the reason given above. Edits are saved per clip
+in `clip_edits.json` beside the settings, as chunk numbers, so they survive a restart and change
+nothing in the clip folder. An edited clip carries an **Edited** tag in the list.
+
+Under the timeline, a row of frames follows the zoom. Each is the first frame of the chunk under
+it, so it is the frame a cut there opens on. They are read from the chunks with FFmpeg as they come
+into view, a tenth of a second or so each, and kept while the clip stays selected. **Play selected
+piece** writes that piece out the same way a run would (the same chunks, the same copy, the same
+hash check) to a temporary folder and opens it in your default player. The folder is emptied when
+the app closes.
+
 ### Naming
 
 Settings → **Naming** has three groups: *Whole clip*, *Highlights reel* and *Compilation*, each
@@ -416,7 +442,7 @@ settings live in `%APPDATA%\SteamClipRemuxer`.
 src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamClipRemuxer.Cli/     sclip
 src/SteamClipRemuxer.Gui/     Avalonia window
-tests/                       Core: 523 tests; GUI: 21 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 538 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

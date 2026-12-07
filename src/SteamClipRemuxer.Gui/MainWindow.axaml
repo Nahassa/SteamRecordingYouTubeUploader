@@ -238,6 +238,16 @@
                 </StackPanel>
               </Grid>
               <local:KillTimeline x:Name="Timeline" />
+              <local:FrameStrip x:Name="Frames" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="PlaySection" Classes="quiet" Padding="10,4" IsEnabled="False"
+                        ToolTip.Tip="Writes the selected piece out, exactly as the run would cut it, and opens it in your video player.">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="glyph" Data="M 4,2 L 14,8 L 4,14 Z" Width="12" Height="12" />
+                    <TextBlock x:Name="PlayText" Text="Play selected piece" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
               <TextBlock x:Name="EditHint" Classes="mute" FontSize="11"
                          Text="Scroll to zoom, Shift+scroll to pan. Drag across to keep a section. Click a piece, then Delete or right-click, to drop it; drag its edges to move them. Dashed pieces were dropped: click to bring them back. Everything snaps to Steam's 3-second chunks." />
               <TextBlock x:Name="KeptText" Classes="mute" />

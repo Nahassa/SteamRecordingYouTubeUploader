@@ -270,6 +270,56 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_section_just_marked_is_selected_and_can_be_played()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        KillTimeline timeline = Edit(window, "Dust II");
+        Button play = Find<Button>(window, "PlaySection");
+        Assert.False(play.IsEnabled);
+
+        Drag(window, At(window, timeline, 3), At(window, timeline, 6));
+
+        Assert.NotNull(timeline.Selected);
+        Assert.Equal((3, 6), (timeline.Selected!.FirstChunk, timeline.Selected.LastChunk));
+        Assert.True(play.IsEnabled);
+        Assert.Contains("0:12", Find<TextBlock>(window, "PlayText").Text);
+
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(play.IsEnabled);
+    }
+
+    [AvaloniaFact]
+    public void The_frame_strip_follows_the_timeline_zoom_and_asks_for_each_chunk_once()
+    {
+        MainWindow window = Open(s => s.KillHighlightsOnly = true);
+        var asked = new List<int>();
+        FrameStrip frames = Find<FrameStrip>(window, "Frames");
+        Edit(window, "Dust II");   // Inferno may be selected on opening, its frames already asked for
+        frames.Source = (_, chunk) => { asked.Add(chunk); return Task.FromResult<Avalonia.Media.Imaging.Bitmap?>(null); };
+        KillTimeline timeline = Edit(window, "Inferno");
+
+        IReadOnlyList<int> whole = frames.SlotChunks;
+        Assert.True(whole.Count >= 4, $"only {whole.Count} slots");
+        Assert.Equal(whole.OrderBy(c => c), whole);
+        Assert.True(whole[0] <= timeline.Preview!.ChunkCount / whole.Count, "the first slot sits near the start of the clip");
+        Assert.True(whole[^1] > timeline.Preview!.ChunkCount * 0.9, "the last slot sits near the end of the clip");
+
+        timeline.ZoomTo(60, 90);
+        Dispatcher.UIThread.RunJobs();
+        IReadOnlyList<int> zoomed = frames.SlotChunks;
+        PreviewSpan view = timeline.View;
+        Assert.InRange(view.Length, 30, 45);
+        Assert.All(zoomed, c => Assert.InRange(c, timeline.Preview.ChunkAt(view.Start), timeline.Preview.ChunkAt(view.End)));
+        Assert.Equal(zoomed.Count, zoomed.Distinct().Count());
+
+        timeline.Fit();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(asked.Count, asked.Distinct().Count());
+        Assert.True(whole.Concat(zoomed).All(asked.Contains), $"asked {string.Join(",", asked)}");
+    }
+
+    [AvaloniaFact]
     public void A_piece_clicked_then_deleted_is_dropped_and_reset_brings_back_the_automatic_cut()
     {
         MainWindow window = Open(s => s.KillHighlightsOnly = true);

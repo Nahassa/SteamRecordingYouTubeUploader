@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using SteamClipRemuxer.Core.Configuration;
 using SteamClipRemuxer.Core.Execution;
 using SteamClipRemuxer.Core.Highlights;
+using SteamClipRemuxer.Core.Planning;
 using SteamClipRemuxer.Core.Probing;
 using SteamClipRemuxer.Core.Steam;
 using SteamClipRemuxer.Core.Thumbnails;
@@ -29,6 +30,14 @@ public sealed partial class MainWindow : Window
     private readonly ProcessRunner _runner = new();
     private readonly MediaProbe _probe;
     private readonly ThumbnailExtractor _thumbnails;
+    private readonly ChunkFrames _chunkFrames;
+    private readonly ClipHighlightService _highlights;
+
+    /// <summary>Two FFmpeg frame grabs at a time: enough to fill a strip quickly without swamping a run.</summary>
+    private readonly SemaphoreSlim _frameGate = new(2);
+
+    /// <summary>Where "Play selected piece" writes; emptied when the window closes.</summary>
+    private static readonly string PlayFolder = Path.Combine(Path.GetTempPath(), "SteamClipRemuxer-play");
     private readonly BatchService _batch;
     private readonly ClipBatchService _clipBatch;
     private readonly YouTubeClient _youtube = new();
@@ -74,9 +83,11 @@ public sealed partial class MainWindow : Window
 
         _probe = new MediaProbe(_runner);
         _thumbnails = new ThumbnailExtractor(_runner);
+        _chunkFrames = new ChunkFrames(_runner);
 
         IPipelineLog log = new DelegatePipelineLog(
             (level, message) => Dispatcher.UIThread.Post(() => Log(level, message)));
+        _highlights = new ClipHighlightService(_runner, _probe, new VideoStreamHasher(_runner), log);
 
         var stitch = new ClipStitchService(_runner, _probe, log);
         _batch = new BatchService(new RemuxService(_probe, _runner, new VideoStreamHasher(_runner), log), stitch, log);
@@ -88,7 +99,7 @@ public sealed partial class MainWindow : Window
         _clipBatch = new ClipBatchService(
             new ClipRemuxService(_runner, _probe, new VideoStreamHasher(_runner), log),
             stitch,
-            new ClipHighlightService(_runner, _probe, new VideoStreamHasher(_runner), log),
+            _highlights,
             log,
             upscale);
 
@@ -148,7 +159,14 @@ public sealed partial class MainWindow : Window
         Timeline.SectionEdited += (_, e) => EditSections(e.Span, e.Action);
         ResetSections.Click += (_, _) => ResetSectionsOfSelected();
         ShowAll.Click += (_, _) => Timeline.Fit();
-        Timeline.ViewChanged += (_, _) => ShowAll.IsVisible = Timeline.IsZoomed;
+        Timeline.ViewChanged += (_, _) =>
+        {
+            ShowAll.IsVisible = Timeline.IsZoomed;
+            Frames.Show(_framesClip, Timeline.Preview, Timeline.View);
+        };
+        Timeline.SelectionChanged += (_, _) => UpdatePlay();
+        PlaySection.Click += async (_, _) => await PlaySelectedAsync();
+        Frames.Source = FrameAsync;
 
         Go.Click += async (_, _) =>
         {
@@ -189,6 +207,8 @@ public sealed partial class MainWindow : Window
             Settings.LastSessionEndedAt = DateTimeOffset.Now;
             Persist();
             _log.CloseForGood();
+            try { if (Directory.Exists(PlayFolder)) Directory.Delete(PlayFolder, recursive: true); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
         };
     }
 
@@ -674,6 +694,68 @@ public sealed partial class MainWindow : Window
         ClipCut.For(listing.Clip.Manifest, Buffer, WindowOptions(),
             _state.Edits.For(listing.Clip.Manifest.Id).CutQuietStretches);
 
+    /// <summary>The clip the frame strip is showing, by its video folder.</summary>
+    private string _framesClip = string.Empty;
+
+    private async Task<Bitmap?> FrameAsync(string videoFolder, int chunk)
+    {
+        await _frameGate.WaitAsync();
+        try
+        {
+            byte[]? jpg = await Task.Run(() => _chunkFrames.ExtractAsync(videoFolder, chunk, 160, 90));
+            if (jpg is null) return null;
+            using var stream = new MemoryStream(jpg);
+            return new Bitmap(stream);
+        }
+        finally
+        {
+            _frameGate.Release();
+        }
+    }
+
+    private void UpdatePlay()
+    {
+        PlaySection.IsEnabled = Timeline.Selected is not null && !_busy;
+        PlayText.Text = Timeline.Selected is { } piece
+            ? $"Play selected piece ({Clock(piece.Span.Length)})"
+            : "Select a piece to play it";
+    }
+
+    /// <summary>
+    /// Writes the selected piece out exactly as the run would cut it - the same chunks, the same
+    /// copy, the same check - and hands it to whatever plays .mp4 files here.
+    /// </summary>
+    private async Task PlaySelectedAsync()
+    {
+        if (SelectedRow() is not { Listing: { } listing } || Timeline.Selected is not { } piece) return;
+
+        PlaySection.IsEnabled = false;
+        PlayText.Text = "Preparing...";
+        try
+        {
+            string name = $"{ClipNaming.Sanitise(listing.Clip.FolderName)}-{piece.FirstChunk}-{piece.LastChunk}.mp4";
+            string path = Path.Combine(PlayFolder, name);
+
+            if (!File.Exists(path))
+            {
+                var options = new RemuxOptions { TargetDisplayAspect = Settings.ParsedTargetAspect, FastStart = true };
+                await _highlights.CutSectionAsync(listing.Clip, new ChunkSpan(piece.FirstChunk, piece.LastChunk), path, options);
+            }
+
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException
+                                   or System.ComponentModel.Win32Exception or IntegrityCheckException)
+        {
+            Log(LogLevel.Error, $"Could not play the piece: {ex.Message}");
+            await Dialog.ShowAsync(this, "Could not play the piece", ex.Message);
+        }
+        finally
+        {
+            UpdatePlay();
+        }
+    }
+
     private ClipEdit EditOf(ClipListing listing) => _state.Edits.For(listing.Clip.Manifest.Id);
 
     /// <summary>Applies a gesture from the timeline to the selected clip, saves it, and redraws.</summary>
@@ -885,12 +967,19 @@ public sealed partial class MainWindow : Window
         ClipEdit edit = EditOf(listing);
         HighlightPreview? preview = HighlightPreview.For(listing.Clip, options, row.Mode, edit);
         bool cutting = row.Mode == ClipMode.Highlights;
+
+        // Before the timeline: setting its preview moves its view, and the strip follows the
+        // view for whichever clip it believes it is showing.
+        _framesClip = listing.Clip.VideoPath;
         Timeline.Preview = preview;
         Timeline.Cutting = true;
         Timeline.ShowsAutomatic = cutting;
         Timeline.Editable = !_busy;
         ResetSections.IsVisible = edit.HasSections;
         EditHint.IsVisible = preview is not null;
+        Frames.IsVisible = preview is not null;
+        Frames.Show(_framesClip, preview, Timeline.View);
+        UpdatePlay();
 
         _syncing = true;
         try

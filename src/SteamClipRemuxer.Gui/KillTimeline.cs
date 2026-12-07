@@ -74,7 +74,18 @@ public sealed class KillTimeline : Control
     private Point _pressedAt;
     private bool _moved;
     private int _anchor, _current;
-    private PreviewRun? _selected;
+    private PreviewRun? _selectedRun;
+
+    private PreviewRun? _selected
+    {
+        get => _selectedRun;
+        set
+        {
+            if (ReferenceEquals(_selectedRun, value)) return;
+            _selectedRun = value;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
 
     /// <summary>The stretch of footage on show, in seconds. Zero length means all of it.</summary>
     private double _viewStart, _viewLength;
@@ -129,6 +140,9 @@ public sealed class KillTimeline : Control
     public PreviewRun? Selected => _selected;
 
     public event EventHandler<SectionEditEventArgs>? SectionEdited;
+
+    /// <summary>Raised when a different piece is selected, or none.</summary>
+    public event EventHandler? SelectionChanged;
 
     /// <summary>Raised when the zoom or pan changes, so a "Show all" button can follow it.</summary>
     public event EventHandler? ViewChanged;
@@ -355,6 +369,10 @@ public sealed class KillTimeline : Control
         if (gesture == Gesture.Marking)
         {
             Raise(new ChunkSpan(a, b), SectionAction.Keep);
+
+            // The section just marked is the one most likely to be played or adjusted next.
+            _selected = Preview?.Runs.FirstOrDefault(r => r.FirstChunk <= a && r.LastChunk >= a);
+            InvalidateVisual();
             return;
         }
 

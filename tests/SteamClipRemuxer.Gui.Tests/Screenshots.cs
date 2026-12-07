@@ -106,14 +106,11 @@ public class Screenshots : IDisposable
         window.MouseUp(Spot(fight.Span.Start + 1.5), Avalonia.Input.MouseButton.Right);
         Settle();
 
-        // Mark a section after it, and leave that selected with its edge handles showing.
+        // Mark a section after it: a section just marked is left selected, handles showing.
         Avalonia.Point from = Spot(fight.Span.End + 7.5), to = Spot(fight.Span.End + 22.5);
         window.MouseDown(from, Avalonia.Input.MouseButton.Left);
         window.MouseMove(to);
         window.MouseUp(to, Avalonia.Input.MouseButton.Left);
-        Settle();
-        window.MouseDown(Spot(fight.Span.End + 13.5), Avalonia.Input.MouseButton.Left);
-        window.MouseUp(Spot(fight.Span.End + 13.5), Avalonia.Input.MouseButton.Left);
         Settle();
 
         Save(window, "main-editing-dark");

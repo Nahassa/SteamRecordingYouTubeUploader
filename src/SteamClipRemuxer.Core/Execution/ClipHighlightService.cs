@@ -211,6 +211,44 @@ public sealed class ClipHighlightService
         return new ClipHighlightResult { Parts = parts, Runs = runs };
     }
 
+    /// <summary>
+    /// Writes one run of chunks out as a playable file, the same way a reel's piece is cut: a byte
+    /// copy, verified against the source. For previewing a section before running anything.
+    /// </summary>
+    public async Task<string> CutSectionAsync(
+        ClipFolder clip, ChunkSpan span, string outputPath, RemuxOptions options, CancellationToken ct = default)
+    {
+        string workspace = Path.Combine(Path.GetTempPath(), "sclip-section-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(workspace);
+        try
+        {
+            string video = await DashSegments
+                .AssembleRangeAsync(clip.VideoPath, DashSegments.VideoStream, span.First, span.Last,
+                    Path.Combine(workspace, "probe.mp4"), ct)
+                .ConfigureAwait(false);
+            SourceMedia source = await _probe.ProbeAsync(video, ct).ConfigureAwait(false);
+
+            var run = new ChunkRun
+            {
+                FirstIndex = span.First, LastIndex = span.Last, Kind = RunKind.Manual,
+                Engagements = Array.Empty<Engagement>(),
+            };
+
+            StitchInput part = await CutRunAsync(
+                    clip, run, 0, source, workspace, options, new Dictionary<string, string>(), ct)
+                .ConfigureAwait(false);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
+            File.Move(part.Path, outputPath, overwrite: true);
+            return outputPath;
+        }
+        finally
+        {
+            try { Directory.Delete(workspace, recursive: true); }
+            catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
+    }
+
     /// <summary>Byte-copies one run of chunks out of Steam's folder and muxes it into a part.</summary>
     private async Task<StitchInput> CutRunAsync(
         ClipFolder clip,
