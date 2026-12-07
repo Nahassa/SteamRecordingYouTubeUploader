@@ -1,3 +1,5 @@
+using SteamClipRemuxer.Core.Configuration;
+using SteamClipRemuxer.Core.Execution;
 using SteamClipRemuxer.Core.Steam;
 using SteamClipRemuxer.Core.Timelines;
 
@@ -12,8 +14,8 @@ public readonly record struct PreviewSpan(double Start, double End)
 /// <summary>A fight, and whether the reel keeps it with the options as they stand.</summary>
 public sealed record PreviewFight(PreviewSpan Span, int Kills, bool Kept);
 
-/// <summary>A run of chunks the reel would keep.</summary>
-public sealed record PreviewRun(PreviewSpan Span, RunKind Kind);
+/// <summary>A run of chunks the reel would keep, with the chunk numbers it covers (from 1, inclusive).</summary>
+public sealed record PreviewRun(PreviewSpan Span, RunKind Kind, int FirstChunk = 0, int LastChunk = 0);
 
 /// <summary>
 /// What a highlights run would keep of one clip, worked out without touching FFmpeg so it can be
@@ -38,7 +40,22 @@ public sealed record HighlightPreview
 
     public required IReadOnlyList<PreviewFight> Fights { get; init; }
 
+    /// <summary>What is kept, after any sections marked or dropped by hand.</summary>
     public required IReadOnlyList<PreviewRun> Runs { get; init; }
+
+    /// <summary>What the automatic cut alone would keep, so a dropped fight can be shown and brought back.</summary>
+    public IReadOnlyList<PreviewRun> AutomaticRuns { get; init; } = Array.Empty<PreviewRun>();
+
+    /// <summary>How many chunks the footage is.</summary>
+    public int ChunkCount { get; init; }
+
+    /// <summary>The chunk covering a moment, in seconds from the start of the footage, numbered from 1.</summary>
+    public int ChunkAt(double seconds) =>
+        Math.Clamp((int)Math.Floor(seconds / ChunkSeconds) + 1, 1, Math.Max(1, ChunkCount));
+
+    /// <summary>A chunk's span, in seconds from the start of the footage.</summary>
+    public PreviewSpan SpanOf(int first, int last) =>
+        new((first - 1) * ChunkSeconds, Math.Min(Length, last * ChunkSeconds));
 
     public double KeptSeconds => Runs.Sum(r => r.Span.Length);
 
@@ -48,7 +65,8 @@ public sealed record HighlightPreview
     /// Reads the clip's timeline and counts its chunks. Null when there is no timeline to read,
     /// which is the case the main window already explains in words.
     /// </summary>
-    public static HighlightPreview? For(ClipFolder clip, HighlightWindowOptions options)
+    public static HighlightPreview? For(
+        ClipFolder clip, HighlightWindowOptions options, ClipMode mode = ClipMode.Highlights, ClipEdit? edit = null)
     {
         if (clip.TimelinePath is null) return null;
 
@@ -73,12 +91,17 @@ public sealed record HighlightPreview
             return null;
         }
 
-        return Build(timeline, clip.Manifest, chunks, options);
+        return Build(timeline, clip.Manifest, chunks, options, mode, edit);
     }
 
     /// <summary>The pure part, split out so it is tested without a clip folder.</summary>
     public static HighlightPreview Build(
-        SessionTimeline timeline, ClipManifest manifest, int chunkCount, HighlightWindowOptions options)
+        SessionTimeline timeline,
+        ClipManifest manifest,
+        int chunkCount,
+        HighlightWindowOptions options,
+        ClipMode mode = ClipMode.Highlights,
+        ClipEdit? edit = null)
     {
         double offset = manifest.VideoSessionOffset.TotalSeconds;
 
@@ -102,15 +125,26 @@ public sealed record HighlightPreview
         IReadOnlyList<Engagement> fights = HighlightSelector.Engagements(
             timeline, spanStart, spanEnd, options.IncludeWarmup);
 
-        IReadOnlyList<ChunkRun> runs = ChunkWindows.Plan(
+        IReadOnlyList<RoundStart> roundStarts = timeline.RoundStarts();
+        IReadOnlyList<ChunkRun> automatic = ChunkWindows.Plan(
             chunkStarts, streamEnd, offset, fights,
-            timeline.RoundStarts(),
+            roundStarts,
             options.StopBeforeDeaths
                 ? HighlightSelector.Deaths(timeline, spanStart, spanEnd)
                 : Array.Empty<TimeSpan>(),
             options);
 
+        // A whole clip with nothing marked is kept entire, as one run; otherwise the edits decide.
+        edit ??= new ClipEdit();
+        IReadOnlyList<ChunkRun> runs = mode == ClipMode.Whole && !edit.HasSections
+            ? new[] { new ChunkRun { FirstIndex = 1, LastIndex = chunkCount, Kind = RunKind.Manual, Engagements = fights } }
+            : ClipSections.Apply(automatic, mode, edit, chunkStarts, streamEnd, offset, fights, roundStarts);
+
         var kept = runs.SelectMany(r => r.Engagements).ToHashSet();
+
+        PreviewRun ToPreview(ChunkRun r) => new(
+            new PreviewSpan((r.FirstIndex - 1) * ChunkSeconds, Math.Min(length, r.LastIndex * ChunkSeconds)),
+            r.Kind, r.FirstIndex, r.LastIndex);
 
         return new HighlightPreview
         {
@@ -130,13 +164,9 @@ public sealed record HighlightPreview
                     f.KillCount,
                     kept.Contains(f)))
                 .ToList(),
-            Runs = runs
-                .Select(r => new PreviewRun(
-                    new PreviewSpan(
-                        (r.FirstIndex - 1) * ChunkSeconds,
-                        Math.Min(length, r.LastIndex * ChunkSeconds)),
-                    r.Kind))
-                .ToList(),
+            Runs = runs.Select(ToPreview).ToList(),
+            AutomaticRuns = automatic.Select(ToPreview).ToList(),
+            ChunkCount = chunkCount,
         };
     }
 }

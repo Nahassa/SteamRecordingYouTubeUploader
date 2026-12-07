@@ -1,4 +1,5 @@
 using System.Globalization;
+using SteamClipRemuxer.Core.Configuration;
 using SteamClipRemuxer.Core.Highlights;
 using SteamClipRemuxer.Core.Planning;
 using SteamClipRemuxer.Core.Probing;
@@ -99,21 +100,32 @@ public sealed class ClipHighlightService
         RemuxOptions options,
         HighlightWindowOptions windowOptions,
         IProgress<(int Completed, int Total)>? cuts = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        ClipMode mode = ClipMode.Highlights,
+        ClipEdit? edit = null)
     {
         Directory.CreateDirectory(workspace);
+        edit ??= new ClipEdit();
 
+        // A whole clip cut by chunks - to its marked sections, or whole for a join - needs no
+        // kills, so it needs no timeline; one that has a timeline still uses it, to name the pieces.
+        bool byHand = mode == ClipMode.Whole;
+
+        SessionTimeline? timeline = null;
         if (clip.TimelinePath is null)
-            return Empty("the clip has no timeline, so its kills cannot be located");
-
-        SessionTimeline timeline;
-        try
         {
-            timeline = SessionTimeline.Load(clip.TimelinePath);
+            if (!byHand) return Empty("the clip has no timeline, so its kills cannot be located");
         }
-        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+        else
         {
-            return Empty($"the timeline could not be read ({ex.Message})");
+            try
+            {
+                timeline = SessionTimeline.Load(clip.TimelinePath);
+            }
+            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+            {
+                if (!byHand) return Empty($"the timeline could not be read ({ex.Message})");
+            }
         }
 
         // Assembled once, to read where Steam put its keyframes. Those are the chunk boundaries,
@@ -137,23 +149,37 @@ public sealed class ClipHighlightService
         var spanStart = TimeSpan.FromSeconds(chunkStarts[0] + offset);
         var spanEnd = TimeSpan.FromSeconds(streamEnd + offset);
 
-        IReadOnlyList<Engagement> fights = HighlightSelector.Engagements(
-            timeline, spanStart, spanEnd, windowOptions.IncludeWarmup);
-        if (fights.Count == 0) return Empty("the timeline records no kills in this clip");
+        IReadOnlyList<Engagement> fights = timeline is null
+            ? Array.Empty<Engagement>()
+            : HighlightSelector.Engagements(timeline, spanStart, spanEnd, windowOptions.IncludeWarmup);
+        IReadOnlyList<RoundStart> roundStarts = timeline?.RoundStarts() ?? Array.Empty<RoundStart>();
 
-        IReadOnlyList<ChunkRun> runs = ChunkWindows.Plan(
-            chunkStarts, streamEnd, offset, fights,
-            timeline.RoundStarts(),
-            windowOptions.StopBeforeDeaths
-                ? HighlightSelector.Deaths(timeline, spanStart, spanEnd)
-                : Array.Empty<TimeSpan>(),
-            windowOptions);
+        // Hand-marked sections can keep footage with no kill in it, so no kills is only the end of
+        // the road when nothing was marked.
+        if (fights.Count == 0 && !byHand && !edit.HasSections) return Empty("the timeline records no kills in this clip");
+
+        IReadOnlyList<ChunkRun> automatic = timeline is null || fights.Count == 0
+            ? Array.Empty<ChunkRun>()
+            : ChunkWindows.Plan(
+                chunkStarts, streamEnd, offset, fights,
+                roundStarts,
+                windowOptions.StopBeforeDeaths
+                    ? HighlightSelector.Deaths(timeline, spanStart, spanEnd)
+                    : Array.Empty<TimeSpan>(),
+                windowOptions);
+
+        IReadOnlyList<ChunkRun> runs = ClipSections.Apply(
+            automatic, mode, edit, chunkStarts, streamEnd, offset, fights, roundStarts);
 
         if (runs.Count == 0)
         {
-            return Empty(
-                $"no round in this clip reached {windowOptions.MinimumKillsPerRound} kills");
+            return Empty(edit.HasSections
+                ? "every section was dropped"
+                : $"no round in this clip reached {windowOptions.MinimumKillsPerRound} kills");
         }
+
+        if (edit.HasSections)
+            _log.Info($"  cut by hand: {runs.Count} piece(s) from the sections marked");
 
         // A round cut into two pieces is still one round, so both pieces carry the round's own
         // label and share a chapter. Built here rather than in CutRunAsync because naming a round

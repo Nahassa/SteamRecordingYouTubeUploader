@@ -182,4 +182,37 @@ public sealed class RealTrimmedClipTests : IDisposable
         Assert.Equal(new[] { (3.0, 27.0), (36.0, 54.0) },
             preview.Runs.Select(r => (Math.Round(r.Span.Start, 3), Math.Round(r.Span.End, 3))).ToArray());
     }
+
+    [Fact]
+    public void Dropping_a_fight_and_marking_the_last_chunk_shows_in_the_preview()
+    {
+        ClipFolder clip = Clip();
+        HighlightWindowOptions options = ClipCut.For(clip.Manifest, TimeSpan.FromSeconds(120), new HighlightWindowOptions(), true);
+
+        // The second piece is chunks 13-18 (36-54s); drop 13-15, which holds the fight at 39s,
+        // and add the last chunk.
+        var edit = new Configuration.ClipEdit
+        {
+            Removed = new[] { new Configuration.ChunkSpan(13, 15) },
+            Added = new[] { new Configuration.ChunkSpan(19, 19) },
+        };
+
+        HighlightPreview preview = HighlightPreview.For(clip, options, Execution.ClipMode.Highlights, edit)!;
+
+        Assert.Equal(new[] { (2, 9), (16, 19) }, preview.Runs.Select(r => (r.FirstChunk, r.LastChunk)).ToArray());
+        Assert.Equal(new[] { (2, 9), (13, 18) }, preview.AutomaticRuns.Select(r => (r.FirstChunk, r.LastChunk)).ToArray());
+        Assert.Equal(3, preview.KeptFights);
+        Assert.Equal(19, preview.ChunkCount);
+    }
+
+    [Fact]
+    public void A_whole_clip_with_nothing_marked_previews_as_all_of_it()
+    {
+        ClipFolder clip = Clip();
+        HighlightPreview preview = HighlightPreview.For(clip, new HighlightWindowOptions(), Execution.ClipMode.Whole)!;
+
+        PreviewRun run = Assert.Single(preview.Runs);
+        Assert.Equal((1, 19), (run.FirstChunk, run.LastChunk));
+        Assert.Equal(preview.Fights.Count, preview.KeptFights);
+    }
 }

@@ -71,15 +71,33 @@ public static class MixedRun
         IYouTubeUploader? youtube = null,
         IProgress<BatchProgress>? progress = null,
         CancellationToken ct = default,
-        Func<ClipListing, HighlightWindowOptions>? optionsFor = null)
+        Func<ClipListing, HighlightWindowOptions>? optionsFor = null,
+        Func<ClipListing, ClipEdit>? editFor = null)
     {
         var outcomes = new List<ClipOutcome>();
 
         if (highlights.Count > 0)
         {
             outcomes.AddRange(await batch
-                .RunHighlightsAsync(highlights, settings, processed, windowOptions, join, youtube, progress, ct, optionsFor)
+                .RunHighlightsAsync(highlights, settings, processed, windowOptions, join, youtube, progress, ct, optionsFor, editFor)
                 .ConfigureAwait(false));
+        }
+
+        // Whole clips with sections marked by hand are cut by chunks, as reels are. Joined with
+        // plain whole clips, every one of them goes that way, so the join is one video; a plain
+        // clip cut by chunks keeps all of its chunks, which is up to three seconds more either
+        // side than Steam's own trim.
+        bool Edited(ClipListing l) => editFor?.Invoke(l).HasSections == true;
+        List<ClipListing> byHand = whole.Where(Edited).ToList();
+
+        if (byHand.Count > 0)
+        {
+            List<ClipListing> cut = join ? whole.ToList() : byHand;
+            outcomes.AddRange(await batch
+                .RunHighlightsAsync(cut, settings, processed, windowOptions, join, youtube, progress, ct,
+                    optionsFor, editFor, wholeClips: true)
+                .ConfigureAwait(false));
+            whole = whole.Except(cut).ToList();
         }
 
         if (whole.Count > 0)

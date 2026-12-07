@@ -765,7 +765,9 @@ public sealed class ClipBatchService
         IYouTubeUploader? youtube = null,
         IProgress<BatchProgress>? progress = null,
         CancellationToken ct = default,
-        Func<ClipListing, HighlightWindowOptions>? optionsFor = null)
+        Func<ClipListing, HighlightWindowOptions>? optionsFor = null,
+        Func<ClipListing, ClipEdit>? editFor = null,
+        bool wholeClips = false)
     {
         var options = new RemuxOptions
         {
@@ -827,7 +829,9 @@ public sealed class ClipBatchService
                 {
                     ClipHighlightResult cut = await _highlights
                         .CutAsync(listing.Clip, Path.Combine(workspace, $"clip{i:00}"),
-                            options, optionsFor?.Invoke(listing) ?? windowOptions, cutProgress, ct)
+                            options, optionsFor?.Invoke(listing) ?? windowOptions, cutProgress, ct,
+                            wholeClips ? ClipMode.Whole : ClipMode.Highlights,
+                            editFor?.Invoke(listing))
                         .ConfigureAwait(false);
 
                     if (cut.Parts.Count == 0)
@@ -880,10 +884,12 @@ public sealed class ClipBatchService
             var outcomes = new List<ClipOutcome>();
             foreach ((ClipListing listing, IReadOnlyList<StitchInput> parts) in cuts)
             {
+                // A whole clip cut to its marked sections is still that clip, so it keeps the
+                // clip's own name and title rather than becoming a "Highlights" reel.
                 outcomes.Add(await AssembleReelAsync(
                         parts, new[] { listing },
-                        kept => HighlightsNameFor(listing, settings, kept),
-                        settings.YouTubeHighlightsTitleTemplate,
+                        kept => wholeClips ? listing.SuggestedName : HighlightsNameFor(listing, settings, kept),
+                        wholeClips ? settings.YouTubeClipTitleTemplate : settings.YouTubeHighlightsTitleTemplate,
                         settings, processed, uploading ? youtube : null, options, ct)
                     .ConfigureAwait(false));
             }

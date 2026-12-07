@@ -57,6 +57,9 @@ public enum RunKind
     Fight,
     Intro,
     Outro,
+
+    /// <summary>Marked by hand, with no kill in it. A marked section holding a kill is a Fight.</summary>
+    Manual,
 }
 
 /// <summary>A contiguous span of Steam's chunks to keep, numbered as Steam numbers them.</summary>
@@ -94,6 +97,7 @@ public sealed record ChunkRun
         {
             if (Kind == RunKind.Intro) return "Intro";
             if (Kind == RunKind.Outro) return "Outro";
+            if (Engagements.Count == 0) return "Section";
 
             Engagement best = Engagements
                 .OrderByDescending(e => e.KillCount)

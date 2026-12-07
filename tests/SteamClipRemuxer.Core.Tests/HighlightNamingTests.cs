@@ -262,6 +262,43 @@ public class HighlightNamingTests : IDisposable
         Assert.Equal("Inferno whole.mp4", Path.GetFileName(outcomes[1].OutputPath));
     }
 
+    [Fact]
+    public async Task A_whole_clip_cut_to_marked_sections_keeps_the_clips_own_name()
+    {
+        var ffmpeg = new Ffmpeg(_chunkStarts);
+        var probe = new Probe();
+        var batch = new ClipBatchService(
+            new ClipRemuxService(ffmpeg, probe, new Hasher()),
+            new ClipStitchService(ffmpeg, probe),
+            new ClipHighlightService(ffmpeg, probe, new Hasher()));
+
+        var settings = new AppSettings
+        {
+            InputFolder = _root,
+            OutputFolder = _output,
+            ClipSource = ClipSource.SteamClips,
+            MoveProcessedFiles = false,
+            SkipAlreadyProcessed = false,
+            EnableYouTubeUpload = false,
+            ClipFileNameTemplate = "{map} whole",
+            GameNames = new Dictionary<string, string> { ["730"] = "CS2" },
+        };
+
+        var processed = new ProcessedClipLog(Array.Empty<ProcessedClip>(), Path.Combine(_root, "log.json"));
+        ClipListing clip = Assert.Single(ClipBatchService.FindClips(settings, processed));
+        // One section, so one piece: the fake FFmpeg writes one byte per file, which the join's
+        // byte-for-byte check would rightly reject.
+        var edit = new ClipEdit { Added = new[] { new ChunkSpan(3, 4) } };
+
+        IReadOnlyList<ClipOutcome> outcomes = await MixedRun.RunAsync(
+            batch, Array.Empty<ClipListing>(), new[] { clip }, join: false,
+            settings, processed, new HighlightWindowOptions(), editFor: _ => edit);
+
+        ClipOutcome outcome = Assert.Single(outcomes);
+        Assert.Null(outcome.Error);
+        Assert.Equal("Inferno whole.mp4", Path.GetFileName(outcome.OutputPath));
+    }
+
     private static void CopyDirectory(string from, string to)
     {
         foreach (string dir in Directory.GetDirectories(from, "*", SearchOption.AllDirectories))
