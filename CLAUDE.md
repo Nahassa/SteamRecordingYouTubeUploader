@@ -24,7 +24,7 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 546 tests
+dotnet test tests/SteamClipRemuxer.Core.Tests  # 577 tests
 dotnet test tests/SteamClipRemuxer.Gui.Tests   # 29 headless window tests
 SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
 ```
@@ -81,6 +81,10 @@ two init segments. No video; tests write one-byte stand-ins for the chunks. Meas
 - clip.pb holds the length twice: session block field 4 and, inside it, video block field 3.
   Top-level field 2 is the start, field 4 the app id again. Top-level field 6 is the byte size of everything in the folder except clip.pb.
   Field 7 is Steam's name in local time; the folder name is the save time in UTC.
+- Top-level field 3 is session epoch plus clip start, in whole seconds, on some clips and not on
+  others (trimmed clips mostly differ). Unexplained, so a new clip shifts it by however far the
+  start moved and leaves the relationship as it was.
+- The timeline in a clip is the whole session up to the moment of saving, not just the clip.
 - Steam's 3-second grid is offset by hundredths (chunk 1 at 201.044s), so locate chunks from
   their `tfdt`, not from arithmetic.
 
@@ -89,6 +93,11 @@ rejoined in round 4. Steam closed the phase on leaving (it ends exactly on a `ga
 opened none on return, so "inside a phase" is not "in the match": `SessionTimeline.MatchSpans`
 also counts rounds that start after a phase closed. Measured gamemode values: 1 playing, 3 menu,
 4 loading.
+
+`NewClip` and `ClipSaver` write a clip in this layout. `ProtobufMessage` edits clip.pb in place,
+so fields not understood survive; the tests rewrite every real clip.pb and session.mpd with their
+own values and require the same bytes back. Keep it that way: a writer that rebuilt the file from
+known fields would silently drop the rest.
 
 ## Verify before trusting, and before destroying
 

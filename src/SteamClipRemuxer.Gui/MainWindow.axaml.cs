@@ -31,6 +31,7 @@ public sealed partial class MainWindow : Window
     private readonly MediaProbe _probe;
     private readonly ThumbnailExtractor _thumbnails;
     private readonly ChunkFrames _chunkFrames;
+    private readonly ClipSaver _saver;
     private readonly ClipHighlightService _highlights;
 
     /// <summary>Two FFmpeg frame grabs at a time: enough to fill a strip quickly without swamping a run.</summary>
@@ -84,6 +85,7 @@ public sealed partial class MainWindow : Window
         _probe = new MediaProbe(_runner);
         _thumbnails = new ThumbnailExtractor(_runner);
         _chunkFrames = new ChunkFrames(_runner);
+        _saver = new ClipSaver(_chunkFrames);
 
         IPipelineLog log = new DelegatePipelineLog(
             (level, message) => Dispatcher.UIThread.Post(() => Log(level, message)));
@@ -166,6 +168,7 @@ public sealed partial class MainWindow : Window
         };
         Timeline.SelectionChanged += (_, _) => UpdatePlay();
         PlaySection.Click += async (_, _) => await PlaySelectedAsync();
+        SaveClip.Click += async (_, _) => await SaveSelectedAsClipAsync();
         Frames.Source = FrameAsync;
 
         Go.Click += async (_, _) =>
@@ -716,6 +719,7 @@ public sealed partial class MainWindow : Window
     private void UpdatePlay()
     {
         PlaySection.IsEnabled = Timeline.Selected is not null && !_busy;
+        SaveClip.IsEnabled = PlaySection.IsEnabled && !_saving;
         PlayText.Text = Timeline.Selected is { } piece
             ? $"Play selected piece ({Clock(piece.Span.Length)})"
             : "Select a piece to play it";
@@ -752,6 +756,45 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
+            UpdatePlay();
+        }
+    }
+
+    private bool _saving;
+
+    /// <summary>
+    /// Saves the selected piece as a clip of its own beside the original, in Steam's layout, and
+    /// lists it. Steam may be running: it only ever reads clip folders, and the new one appears
+    /// under its final name only once it is complete.
+    /// </summary>
+    private async Task SaveSelectedAsClipAsync()
+    {
+        if (SelectedRow() is not { Listing: { } listing } || Timeline.Selected is not { } piece) return;
+
+        _saving = true;
+        UpdatePlay();
+        SaveClipText.Text = "Saving...";
+        try
+        {
+            var span = new ChunkSpan(piece.FirstChunk, piece.LastChunk);
+            ClipFolder made = await Task.Run(() => _saver.SaveAsync(listing.Clip, span, DateTimeOffset.Now));
+
+            Log(LogLevel.Info,
+                $"Saved {Clock(piece.Span.Length)} of {listing.Clip.FolderName} (chunks {span.First}-{span.Last}) as a new clip, "
+                + $"{made.FolderName}: \"{made.Manifest.SuggestedName}\". Every chunk was checked against the original.");
+            SetStatus($"Saved as a new clip: {made.Manifest.SuggestedName}");
+            Reload(keepSelection: true);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException
+                                   or ArgumentException)
+        {
+            Log(LogLevel.Error, $"Could not save the piece as a new clip: {ex.Message}");
+            await Dialog.ShowAsync(this, "Could not save the piece as a clip", ex.Message);
+        }
+        finally
+        {
+            _saving = false;
+            SaveClipText.Text = "Save as new clip";
             UpdatePlay();
         }
     }

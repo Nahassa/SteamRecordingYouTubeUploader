@@ -249,6 +249,21 @@ piece** writes that piece out the same way a run would (the same chunks, the sam
 hash check) to a temporary folder and opens it in your default player. The folder is emptied when
 the app closes.
 
+### Saving a piece as a new clip
+
+**Save as new clip** under the timeline turns the selected piece into a clip of its own, in the
+same folder and the same layout Steam uses, so Steam lists it beside the others and this app picks
+it up like any clip you saved in Steam. It is what Steam itself does when you trim: the chunks the
+piece covers are copied byte for byte, renumbered from 1, and only `clip.pb` and `session.mpd` are
+rewritten with the new start and length. Nothing is encoded or muxed, and the original clip is only
+read. The new clip is named the way Steam names clips, for the moment you press the button: the
+folder `clip_730_<UTC time>`, the clip "Counter-Strike 2 - <local date and time>".
+
+The folder is built under a hidden name and only takes its real name once every chunk has been
+read back and matched against the original and the new `clip.pb` reads back as intended, so Steam
+can stay open: it never sees a half-written clip. Whether Steam shows the new clip straight away or
+only after a restart has not been tried yet.
+
 ### Naming
 
 Settings → **Naming** has three groups: *Whole clip*, *Highlights reel* and *Compilation*, each
@@ -447,7 +462,7 @@ settings live in `%APPDATA%\SteamClipRemuxer`.
 src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamClipRemuxer.Cli/     sclip
 src/SteamClipRemuxer.Gui/     Avalonia window
-tests/                       Core: 546 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 577 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

@@ -112,6 +112,17 @@ public ref struct ProtobufReader
         }
     }
 
+    /// <summary>Reads a little-endian fixed32 or fixed64 as raw bits.</summary>
+    public bool TryReadFixed(int size, out ulong value)
+    {
+        value = 0;
+        if (_data.Length - _position < size) return false;
+
+        for (int i = 0; i < size; i++) value |= (ulong)_data[_position + i] << (8 * i);
+        _position += size;
+        return true;
+    }
+
     private bool Advance(int count)
     {
         if (_data.Length - _position < count) return false;

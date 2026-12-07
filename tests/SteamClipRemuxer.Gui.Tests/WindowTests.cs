@@ -270,23 +270,27 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void A_section_just_marked_is_selected_and_can_be_played()
+    public void A_section_just_marked_is_selected_and_can_be_played_or_saved_as_a_clip()
     {
         MainWindow window = Open(s => s.KillHighlightsOnly = false);
         KillTimeline timeline = Edit(window, "Dust II");
         Button play = Find<Button>(window, "PlaySection");
+        Button save = Find<Button>(window, "SaveClip");
         Assert.False(play.IsEnabled);
+        Assert.False(save.IsEnabled);
 
         Drag(window, At(window, timeline, 3), At(window, timeline, 6));
 
         Assert.NotNull(timeline.Selected);
         Assert.Equal((3, 6), (timeline.Selected!.FirstChunk, timeline.Selected.LastChunk));
         Assert.True(play.IsEnabled);
+        Assert.True(save.IsEnabled);
         Assert.Contains("0:12", Find<TextBlock>(window, "PlayText").Text);
 
         window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
         Dispatcher.UIThread.RunJobs();
         Assert.False(play.IsEnabled);
+        Assert.False(save.IsEnabled);
     }
 
     [AvaloniaFact]

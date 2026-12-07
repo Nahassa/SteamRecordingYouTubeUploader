@@ -247,6 +247,13 @@
                     <TextBlock x:Name="PlayText" Text="Play selected piece" />
                   </StackPanel>
                 </Button>
+                <Button x:Name="SaveClip" Classes="quiet" Padding="10,4" IsEnabled="False"
+                        ToolTip.Tip="Saves the selected piece as a new clip beside this one, in Steam's own layout: the same chunks copied byte for byte, named for now as Steam names clips. This clip is not changed.">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="glyph" Data="M 2,3 H 9 L 11,5 H 14 V 13 H 2 Z M 8,7 V 11 M 6,9 H 10" Width="12" Height="12" />
+                    <TextBlock x:Name="SaveClipText" Text="Save as new clip" />
+                  </StackPanel>
+                </Button>
               </StackPanel>
               <TextBlock x:Name="EditHint" Classes="mute" FontSize="11"
                          Text="Scroll to zoom, Shift+scroll to pan. Drag across to keep a section. Click a piece, then Delete or right-click, to drop it; drag its edges to move them. Dashed pieces were dropped: click to bring them back. Everything snaps to Steam's 3-second chunks." />

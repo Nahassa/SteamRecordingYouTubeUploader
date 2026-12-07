@@ -29,7 +29,7 @@ public sealed class ChunkFrames
     /// safe separator there.
     /// </summary>
     public static IReadOnlyList<string> BuildArguments(
-        string initPath, string chunkPath, string outputPath, int width, int height) => new[]
+        string initPath, string chunkPath, string outputPath, int width, int height, int quality = 5) => new[]
     {
         "-v", "error",
         "-y",
@@ -37,13 +37,13 @@ public sealed class ChunkFrames
         "-i", $"concat:{initPath}|{chunkPath}",
         "-frames:v", "1",
         "-vf", string.Create(CultureInfo.InvariantCulture, $"scale={width}:{height}:flags=bilinear"),
-        "-q:v", "5",
+        "-q:v", quality.ToString(CultureInfo.InvariantCulture),
         outputPath,
     };
 
     /// <summary>The JPEG of a chunk's first frame, numbered from 1, or null if it cannot be read.</summary>
     public async Task<byte[]?> ExtractAsync(
-        string videoFolder, int chunk, int width, int height, CancellationToken ct = default)
+        string videoFolder, int chunk, int width, int height, CancellationToken ct = default, int quality = 5)
     {
         IReadOnlyList<string> chunks = DashSegments.Chunks(videoFolder, DashSegments.VideoStream);
         string init = DashSegments.InitPath(videoFolder, DashSegments.VideoStream);
@@ -53,7 +53,7 @@ public sealed class ChunkFrames
         try
         {
             ProcessResult result = await _runner
-                .RunAsync(_ffmpegPath, BuildArguments(init, chunks[chunk - 1], temp, width, height), ct)
+                .RunAsync(_ffmpegPath, BuildArguments(init, chunks[chunk - 1], temp, width, height, quality), ct)
                 .ConfigureAwait(false);
 
             return result.Succeeded && File.Exists(temp) && new FileInfo(temp).Length > 0
