@@ -1,30 +1,26 @@
+using Avalonia;
+using Avalonia.Media;
+
 namespace SteamClipRemuxer.Gui;
 
 internal static class Program
 {
     [STAThread]
-    private static void Main()
-    {
-        ApplicationConfiguration.Initialize();
+    private static void Main(string[] args) =>
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
-        // Follows the Windows setting rather than forcing either way. No longer experimental as
-        // of .NET 10 - on .NET 9 this needed a WFO5001 suppression - and it has to be set before
-        // Application.Run, because it is read as each window is created.
-        //
-        // Quietly does nothing on Windows 10, and is ignored while a contrast theme is active,
-        // which is correct: a contrast theme is a stronger statement of intent than this is.
-        // It also does not follow a theme change made while the app is open; the next launch
-        // picks it up.
-        try
-        {
-            Application.SetColorMode(SystemColorMode.System);
-        }
-        catch (Exception ex) when (ex is PlatformNotSupportedException or NotSupportedException)
-        {
-            // An older Windows, or a build without it. A light window is not a reason to refuse
-            // to start.
-        }
+    /// <summary>Also used by the headless tests, so they render exactly what ships.</summary>
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .WithAppFont();
 
-        Application.Run(new MainForm());
-    }
+    /// <summary>
+    /// Inter everywhere, bundled rather than taken from the system, so the window looks the same
+    /// on every machine and in the screenshots taken of it on Linux.
+    /// </summary>
+    public static AppBuilder WithAppFont(this AppBuilder builder) =>
+        builder
+            .WithInterFont()
+            .With(new FontManagerOptions { DefaultFamilyName = "fonts:Inter#Inter" });
 }

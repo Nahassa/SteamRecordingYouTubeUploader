@@ -114,7 +114,7 @@ public class HighlightNamingTests : IDisposable
     private sealed class Hasher : IVideoStreamHasher
     {
         public Task<string> HashAsync(string filePath, CancellationToken ct = default) =>
-            Task.FromResult("same");
+            Task.FromResult(VideoStreamHasher.ParseHash("0,v,md5=abc\n"));
     }
 
     private sealed class Uploader : IYouTubeUploader
@@ -219,6 +219,56 @@ public class HighlightNamingTests : IDisposable
         Assert.Equal(
             ClipBatchService.HighlightsTitleFor(listing, settings, outcome.OutputPath!),
             uploader.Request!.Title);
+    }
+
+    [Fact]
+    public async Task One_run_can_cut_one_clip_to_a_reel_and_remux_another_whole()
+    {
+        // A second clip: the same recording, saved again a minute later.
+        string first = Directory.GetDirectories(Path.Combine(_root, ClipFolder.ClipsFolderName)).Single();
+        string second = Path.Combine(_root, ClipFolder.ClipsFolderName, "clip_730_20260828_221905");
+        CopyDirectory(first, second);
+
+        var ffmpeg = new Ffmpeg(_chunkStarts);
+        var probe = new Probe();
+        var batch = new ClipBatchService(
+            new ClipRemuxService(ffmpeg, probe, new Hasher()),
+            new ClipStitchService(ffmpeg, probe),
+            new ClipHighlightService(ffmpeg, probe, new Hasher()));
+
+        var settings = new AppSettings
+        {
+            InputFolder = _root,
+            OutputFolder = _output,
+            ClipSource = ClipSource.SteamClips,
+            MoveProcessedFiles = false,
+            SkipAlreadyProcessed = false,
+            EnableYouTubeUpload = false,
+            ClipFileNameTemplate = "{map} whole",
+            GameNames = new Dictionary<string, string> { ["730"] = "CS2" },
+        };
+
+        var processed = new ProcessedClipLog(Array.Empty<ProcessedClip>(), Path.Combine(_root, "log.json"));
+        IReadOnlyList<ClipListing> clips = ClipBatchService.FindClips(settings, processed);
+        Assert.Equal(2, clips.Count);
+
+        IReadOnlyList<ClipOutcome> outcomes = await MixedRun.RunAsync(
+            batch, new[] { clips[0] }, new[] { clips[1] }, join: true,
+            settings, processed, new HighlightWindowOptions { Lead = TimeSpan.Zero, Tail = TimeSpan.Zero });
+
+        Assert.Equal(2, outcomes.Count);
+        Assert.All(outcomes, o => Assert.Null(o.Error));
+        Assert.EndsWith(" - Inferno - Highlights.mp4", outcomes[0].OutputPath);
+        Assert.Equal("Inferno whole.mp4", Path.GetFileName(outcomes[1].OutputPath));
+    }
+
+    private static void CopyDirectory(string from, string to)
+    {
+        foreach (string dir in Directory.GetDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(dir.Replace(from, to));
+        Directory.CreateDirectory(to);
+        foreach (string file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
+            File.Copy(file, file.Replace(from, to));
     }
 
     [Fact]

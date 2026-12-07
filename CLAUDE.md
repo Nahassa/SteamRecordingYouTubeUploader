@@ -23,16 +23,27 @@ The second command returning anything means the branch is behind. Rebase or star
 ## Build and test
 
 ```bash
-dotnet build                                   # all four projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 484 tests
+dotnet build                                   # all five projects, 0 warnings expected
+dotnet test tests/SteamClipRemuxer.Core.Tests  # 500 tests
+dotnet test tests/SteamClipRemuxer.Gui.Tests   # 18 headless window tests
+SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
 ```
 
 `TreatWarningsAsErrors` is on for Core. A warning is a build failure, not a suggestion.
 
-The WinForms GUI **compiles on Linux** — `EnableWindowsTargeting` in its csproj restores the
-Windows targeting pack from NuGet — so `dotnet build` covers it on any host. It cannot be
-*rendered* anywhere but Windows, so no layout or theming change has been seen before it ships.
-Say so when handing one over rather than implying it was checked.
+The GUI is **Avalonia**, not WinForms, and it **renders on Linux**. The GUI tests open the real
+windows on Avalonia's headless platform, drawn with Skia and the bundled Inter font, so what they
+capture is what ships. Look at the screenshots after any layout or theming change, and send them
+when handing the change over. CI uploads them as an artifact on every run.
+
+What headless cannot show: native window chrome, Windows' own focus and z-order behaviour (the log
+window hands focus back to the main window on close for exactly that reason), DPI scaling on a real
+monitor, and the folder picker. Say so rather than implying those were checked.
+
+Two Avalonia traps already hit here. A `Button` whose content is a plain string reads `_` as an
+access key, so `{recording_date}` rendered as `{recordingdate}`: use a `TextBlock` as content. And
+an `x:Name` that matches a `Window` member or a type in scope (`Title`, `TitleTimestamp`) breaks
+the generated field, so name controls `ExportTitle`, `TimestampBox` and so on.
 
 ## The invariant: the file kept on disk is bit-identical to the recording
 
@@ -92,9 +103,9 @@ retention, which is the way to try a branch without releasing it.
 
 ## Things the container cannot do
 
-No Windows, no NVIDIA GPU, no VMAF in the FFmpeg build. So the GUI is never seen here, the
-NVENC path cannot run here, and quality is measured with SSIM and PSNR rather than VMAF. State
-these plainly when reporting work rather than letting "tests pass" imply more than it does.
+No Windows, no NVIDIA GPU, no VMAF in the FFmpeg build. So the GUI is seen here only as headless
+screenshots, never in a real Windows session; the NVENC path cannot run here; and quality is
+measured with SSIM and PSNR rather than VMAF. State these plainly when reporting work rather than letting "tests pass" imply more than it does.
 
 What has been confirmed on real hardware, on an RTX 5080, is worth not re-litigating. Both
 upscale paths produce a correct 1080p file from 1280x960 source:

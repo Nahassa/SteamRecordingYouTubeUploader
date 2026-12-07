@@ -1,33 +1,40 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
+    <!--
+      Plain net10.0 rather than net10.0-windows: Avalonia draws its own controls, so the window
+      builds, runs and - which is the point - renders on Linux too. That is what lets every
+      screen be looked at before it ships, which WinForms never allowed.
+    -->
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>SteamClipRemuxer</AssemblyName>
     <RootNamespace>SteamClipRemuxer.Gui</RootNamespace>
     <Product>Steam Clip Remuxer</Product>
-    <!-- Lets the solution build (and therefore be checked) on non-Windows hosts. -->
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <!--
-      Scale per monitor rather than once at launch. Without this a window dragged from a 4K
-      display to a 1080p one is redrawn by the compositor and comes out blurred, which is the
-      usual reason a WinForms app looks dated before anyone reads a word of it.
-    -->
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The exe's own icon, shown by Explorer and pinned taskbar entries. -->
     <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <!--
+      Skia and HarfBuzz are native libraries. A single-file publish leaves them beside the exe
+      unless told otherwise, and CI ships the exe alone, so they go inside it.
+    -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
   <ItemGroup>
-    <!--
-      The same file again as a resource, for the windows' title bars and the running taskbar
-      button. Read from the assembly rather than from the exe's Win32 icon, which is not
-      reliably reachable from inside a single-file publish.
-    -->
-    <EmbeddedResource Include="Assets/app.ico" LogicalName="app.ico" />
+    <AvaloniaResource Include="Assets/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../SteamClipRemuxer.Core/SteamClipRemuxer.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SteamClipRemuxer.Gui.Tests" />
   </ItemGroup>
 </Project>

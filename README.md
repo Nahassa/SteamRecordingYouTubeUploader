@@ -76,13 +76,24 @@ left alone instead of deleting clips there to avoid uploading the same highlight
 
 ## GUI
 
-Pick an input folder and an output folder, tick the clips you want, press **Remux Selected**.
-Ticking is on the checkbox only — clicking a clip's name selects it for preview without
-changing what will be processed. The preview shows each clip at its *display* aspect, so you see
-the stretched result before committing. For a Steam clip it uses the thumbnail Steam already
-wrote, so it is instant.
+The window runs top to bottom in the order you work: pick the source in the header, tick clips in
+the list, check on the right what each will become, then press the one button at the bottom.
 
-Which clips start out ticked is set under Settings → Clips → **Tick on launch**:
+![Main window](docs/screenshots/main-dark.png)
+
+**Header.** *Steam clips | Exported files* switches the source. The folder button shows
+`input → output`; click it to change either. Next to it are the log, Settings, and a ⋯ menu with
+*Reload clips* (F5) and *Fix timelines*.
+
+**List.** Each row shows Steam's thumbnail, the name the output will be given, a line with map,
+mode, best moment and when it was recorded, and its status as words: *New*, *Remuxed*,
+*Reel made*, *Uploaded*, *Pending upload*, *Output missing*. Processed clips are dimmed. The chips
+above the list filter by status and say how many clips each holds. Ticking is on the checkbox only;
+clicking a row selects it for the panel on the right.
+
+**Select** offers *Nothing*, *Recorded today*, *Recorded since last session*, *Everything shown*
+and *Invert*, applied to the rows on show. Which clips start ticked is set under Settings → Library
+→ **Tick on launch**:
 
 | | |
 |---|---|
@@ -90,37 +101,33 @@ Which clips start out ticked is set under Settings → Clips → **Tick on launc
 | **Recorded today** | unprocessed clips from today's local date |
 | **Nothing** | every clip is ticked by hand |
 
-A clip already remuxed or uploaded is never ticked for you. This replaced ticking every unprocessed
-clip, which stopped working once some clips were never meant to be processed: they stayed
-unprocessed and were ticked again on every launch. **Invert**, next to **Select All**, flips the
-ticks on the rows on show.
+A clip already remuxed or uploaded is never ticked for you.
 
-The list has a column per status, ticked when it holds, and a filter for each above it:
+**Each Steam clip has its own mode**: the *Whole | Highlights* switch at the end of its row, and
+the same switch under *This clip becomes* beside the preview for the selected clip. One run can
+cut a whole-map clip into a reel and remux a short clip of a single moment as it is. The *All
+ticked: Whole clip | Kill highlights* switch at the bottom sets every ticked clip at once, shows
+*Mixed* when they differ, and is remembered as the mode new clips start in. Exported
+files are always whole.
 
-| | |
-|---|---|
-| **R** | remuxed — an output file was written |
-| **U** | uploaded — it reached YouTube |
-| **P** | pending upload — written but not yet uploaded, the work an upload-only run picks up |
-| **M** | output missing — written, still waiting to upload, and no longer where the log says |
-| **H** | cut to highlights rather than kept whole |
+**Right panel.** The preview shows the clip at its display aspect. *This clip becomes* gives
+the file name and YouTube title for the clip's current mode, from the same code the run uses. Edit
+the **Name** box (F2 jumps there) to name a clip yourself; that name is used for the file and the
+title alike, survives restarts, and **Reset** puts the generated one back. *What gets kept* draws
+the clip as a strip: the match along the bottom, each fight as a tick, and the stretches a reel
+keeps shaded. It redraws as you change min kills, intro and outro, so you see what a reel will hold
+before running it. It is an estimate that assumes Steam's three-second chunks; the cut itself reads
+the real keyframes.
 
-Set a game's name under Settings → Game names, as `730 = CS2`, one per line. A clip folder
-identifies its game only by app id, so without an entry an unrecognised game is called "App 440",
-and anything set there beats the built-in name.
+**Run panel.** The highlight options appear only when a ticked clip will be cut. **Upload**
+switches YouTube uploading on or off. The button says what it will do: *Make 2 reels, remux 1
+clip*. While a run is going it becomes **Cancel**.
 
-The **Clip** column shows the name the output will be given. Press F2, or right-click and choose
-Rename, to give a clip a name of your own — it is used for the file *and* for the YouTube title,
-and it survives restarts. Right-click and Reset Name puts the generated one back. Renaming applies
-to Steam clips, where the name is generated; an exported file's output takes the input file's own
-name.
+The window's size and position, and the divider between list and preview, are remembered. The
+window follows Windows' light or dark setting.
 
-Settings, Fix Timelines and Show Log are on the menu bar as well as on buttons — **File →
-Settings…**, **Tools → Fix Timelines**, **View → Show Log** — so they stay reachable however
-crowded the button row gets.
-
-The window size and the divider between the list and the preview are remembered between
-sessions.
+Set a game's name under Settings → Naming → Game names, as `730 = CS2`, one per line. A clip folder
+identifies its game only by app id, so without an entry an unrecognised game is called "App 440".
 
 Originals move to `<input>/processed/`. If YouTube upload is on, uploaded clips move to
 `<output>/uploaded/` — they are kept, not deleted, so you can still play them locally.
@@ -128,8 +135,9 @@ Steam's own clip folders are only ever read; nothing is written back into them.
 
 ### Stitching clips together
 
-Tick **Stitch into one video** and the checked clips become a single compilation instead of one
-file each. It works from either source: Steam clips are remuxed into parts first, exported files
+Turn on **Join into one video** and the ticked clips become a single compilation instead of one
+file each. Reels and whole clips are joined separately: a run with both makes one joined reel and
+one joined video. It works from either source: Steam clips are remuxed into parts first, exported files
 go straight in. Clips are ordered oldest first, and the description gets a timestamp per clip —
 which YouTube shows as chapters when there are at least three and each runs 10 seconds or more.
 
@@ -144,20 +152,20 @@ Every clip that goes into a compilation is recorded as remuxed, and as uploaded 
 compilation reaches YouTube, so it greys out and will not be swept into a second one. To upload
 one of them on its own afterwards, remove its entry from the processed-clip log.
 
-The toggle is deliberately not saved: it resets each time the app starts.
+The switch is deliberately not saved: it resets each time the app starts.
 
 ### Kill highlights
 
-Tick **Kill highlights only** and a clip is cut down to the fights in it, dropping everything
-between them. Steam clips only — the kill times come out of the clip's timeline, and an exported
-file does not have one, so the box is disabled for that source.
+Set a clip to **Highlights** and it is cut down to the fights in it, dropping everything between
+them. Steam clips only — the kill times come out of the clip's timeline, and an exported file does
+not have one.
 
-Below it: **Stop before deaths** ends a run before you get killed rather than carrying past it,
+In the run panel: **Stop before deaths** ends a run before you get killed rather than carrying past it,
 and **Min kills/round** keeps only rounds where that many of your kills are inside the clip.
 **Intro** keeps that many seconds from the very start of the clip ahead of the first fight, and
 **Outro** keeps that many from the very end after the last one, which is the final scoreboard on a
-whole-map clip. 0 turns either off, and neither repeats chunks a fight already shows. The two
-checkboxes are remembered between sessions. The three numbers start at the defaults set under
+whole-map clip. 0 turns either off, and neither repeats chunks a fight already shows. The mode new clips
+start in and Stop before deaths are remembered between sessions. The three numbers start at the defaults set under
 Settings → Highlights, so a change made for one run does not carry over. How much footage to keep
 either side of a kill also lives there, at 3 seconds each by default.
 
@@ -196,8 +204,11 @@ hides — so Settings has **Also list clips at or above the threshold** to bring
 
 ### Naming
 
-Settings carries six naming boxes under **Naming** — a file name and a YouTube title each for a
-single clip, a compilation, and a highlights reel.
+Settings → **Naming** has three groups: *Whole clip*, *Highlights reel* and *Compilation*, each
+holding its file name and YouTube title together. Under every box is an example built from the clip
+selected in the main window, and clicking a placeholder puts it in the box you were last typing in.
+
+![Naming settings](docs/screenshots/settings-naming-dark.png)
 
 A highlights reel is named for its match, because the usual source is a clip of a whole map:
 
@@ -206,11 +217,11 @@ A highlights reel is named for its match, because the usual source is a clip of 
 | title | `{game} - {recording_date} - {map} highlights` → *CS2 - 2026-09-19 - Inferno highlights* |
 | file | `{game} - {recording_date} {recording_time} - {map} - Highlights` |
 
-With **Kill highlights only** ticked, the list and the preview show the reel's file name and
-YouTube title, from the same code the run uses, so what you see is what you get. Renaming a row sets
-a custom name, which beats every template for both the file and the title; right-click → Reset Name
-puts the template back. "Stitch into one video" with only one clip that kept fights is named as that
-clip's reel, not as a one-clip compilation.
+For a clip set to Highlights, the list and the right panel show the reel's file name and YouTube
+title, from the same code the run uses, so what you see is what you get. A name you type in the
+Name box beats every template for both the file and the title; Reset puts the template back.
+"Join into one video" with only one clip that kept fights is named as that clip's reel, not as a
+one-clip compilation.
 
 The file name keeps the time because an output with the same name is overwritten. These replaced
 `{game} - {highlight_full}` and `{clip_name} - Highlights`, which named the reel's single best fight
@@ -388,8 +399,8 @@ settings live in `%APPDATA%\SteamClipRemuxer`.
 ```
 src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamClipRemuxer.Cli/     sclip
-src/SteamClipRemuxer.Gui/     WinForms shell
-tests/                       320 tests, no ffmpeg or GPU needed
+src/SteamClipRemuxer.Gui/     Avalonia window
+tests/                       Core: 500 tests; GUI: 18 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf
@@ -399,8 +410,9 @@ while `mediaPresentationDuration` is only the clip's length, so the demuxer comp
 nonsense period and stops after one segment. The segments are concatenated instead, which is
 a byte copy.
 
-Core targets `net10.0` rather than `net10.0-windows` deliberately: a WinForms reference is a
-compile error there, not merely bad practice. Commands are built as argument *lists* and
+Core targets `net10.0` and has no UI reference, so the window is replaceable: it was WinForms
+until it was ported to Avalonia, and the pipeline did not change. The GUI targets plain `net10.0`
+too, because Avalonia draws its own controls and therefore renders on Linux. Commands are built as argument *lists* and
 passed to `ProcessStartInfo.ArgumentList`, so plans can be asserted on directly and paths
 containing quotes or spaces need no escaping.
 
@@ -411,5 +423,7 @@ Encoder policy, and the defects this rewrite exists to remove, are documented in
 
 ```
 dotnet test tests/SteamClipRemuxer.Core.Tests    # runs anywhere
-dotnet build SteamClipRemuxer.sln                # the GUI needs Windows
+dotnet test tests/SteamClipRemuxer.Gui.Tests     # headless, runs anywhere
+SCREENSHOT_DIR=shots dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
+dotnet build SteamClipRemuxer.sln
 ```
