@@ -50,6 +50,19 @@ public sealed record ProcessedClip
     /// <summary>Set once the clip reached YouTube, so the log doubles as a record of what is up there.</summary>
     public string? YouTubeVideoId { get; init; }
 
+    /// <summary>
+    /// MD5 of the output's video stream, taken when it was written and verified. Proves later
+    /// that the file on disk is still the one checked against the clip, before the clip is
+    /// deleted. Absent from runs before it was recorded.
+    /// </summary>
+    public string? OutputVideoMd5 { get; init; }
+
+    /// <summary>The clip folder's size, less clip.pb, when it was processed: a folder changed since is not deleted.</summary>
+    public long? SourceBytes { get; init; }
+
+    /// <summary>When the clip folder was moved to the Recycle Bin by this app.</summary>
+    public DateTimeOffset? SourceDeletedAt { get; init; }
+
     public ClipState State =>
         UploadedAt is not null ? ClipState.Uploaded
         : RemuxedAt is not null ? ClipState.Remuxed
@@ -123,7 +136,8 @@ public sealed class ProcessedClipLog
 
     public void MarkRemuxed(
         string id, string clipFolder, string title,
-        string outputPath = "", DateTimeOffset? recordedAt = null, bool cutToHighlights = false)
+        string outputPath = "", DateTimeOffset? recordedAt = null, bool cutToHighlights = false,
+        string? outputVideoMd5 = null, long? sourceBytes = null)
     {
         ProcessedClip existing = Find(id) ?? new ProcessedClip { Id = id };
         _entries[id] = existing with
@@ -134,7 +148,28 @@ public sealed class ProcessedClipLog
             RecordedAt = recordedAt ?? existing.RecordedAt,
             RemuxedAt = DateTimeOffset.UtcNow,
             CutToHighlights = cutToHighlights,
+            OutputVideoMd5 = outputVideoMd5,
+            SourceBytes = sourceBytes,
+            SourceDeletedAt = null,
         };
+    }
+
+    /// <summary>
+    /// Follows an output that was moved - into "uploaded" after an upload - so the log keeps
+    /// pointing at the file. Every clip joined into it moves with it.
+    /// </summary>
+    public void MoveOutput(string from, string to)
+    {
+        foreach (ProcessedClip entry in _entries.Values.ToList())
+        {
+            if (string.Equals(entry.OutputPath, from, StringComparison.OrdinalIgnoreCase))
+                _entries[entry.Id] = entry with { OutputPath = to };
+        }
+    }
+
+    public void MarkSourceDeleted(string id)
+    {
+        if (Find(id) is { } existing) _entries[id] = existing with { SourceDeletedAt = DateTimeOffset.UtcNow };
     }
 
     public void MarkUploaded(string id, string? youTubeVideoId)

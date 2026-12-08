@@ -47,6 +47,8 @@
             <MenuFlyout Placement="BottomEdgeAlignedRight">
               <MenuItem x:Name="ReloadItem" Header="Reload clips" InputGesture="F5" />
               <MenuItem x:Name="FixTimelinesItem" Header="Fix timelines" />
+              <Separator />
+              <MenuItem x:Name="CleanupItem" Header="Delete processed clips..." />
             </MenuFlyout>
           </Button.Flyout>
         </Button>

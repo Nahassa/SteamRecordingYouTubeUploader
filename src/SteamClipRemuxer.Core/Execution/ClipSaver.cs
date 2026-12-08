@@ -77,7 +77,7 @@ public sealed class ClipSaver
 
             byte[] pb = NewClip.Manifest(
                     await File.ReadAllBytesAsync(Path.Combine(clip.Path, "clip.pb"), ct).ConfigureAwait(false),
-                    start + offset, length, FolderBytes(staging), name)
+                    start + offset, length, ClipFolder.ContentBytes(staging), name)
                 ?? throw new InvalidOperationException("The clip's clip.pb does not have the layout this was built on; nothing was saved.");
             await File.WriteAllBytesAsync(Path.Combine(staging, "clip.pb"), pb, ct).ConfigureAwait(false);
 
@@ -147,13 +147,6 @@ public sealed class ClipSaver
 
     public static string ChunkName(int stream, int number) =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"chunk-stream{stream}-{number:00000}.m4s");
-
-    /// <summary>What Steam puts in clip.pb field 6: the size of everything in the folder but clip.pb.</summary>
-    public static long FolderBytes(string folder) =>
-        Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
-            .Where(f => !string.Equals(Path.GetFileName(f), "clip.pb", StringComparison.OrdinalIgnoreCase)
-                        || !string.Equals(Path.GetDirectoryName(f), folder.TrimEnd(Path.DirectorySeparatorChar), StringComparison.Ordinal))
-            .Sum(f => new FileInfo(f).Length);
 
     /// <summary>Reads the new clip back and checks it against what was meant, before it is given a clip's name.</summary>
     private static void Verify(ClipFolder clip, ChunkSpan span, int[] streams, string staging, long start, long length)

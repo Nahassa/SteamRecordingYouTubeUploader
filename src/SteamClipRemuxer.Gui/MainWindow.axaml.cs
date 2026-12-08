@@ -32,6 +32,13 @@ public sealed partial class MainWindow : Window
     private readonly ThumbnailExtractor _thumbnails;
     private readonly ChunkFrames _chunkFrames;
     private readonly ClipSaver _saver;
+    private readonly ClipRemuxService _remux;
+
+    /// <summary>Where cleanup sends clips. Settable so the tests can stand in a bin of their own.</summary>
+    public IRecycleBin Bin { get; set; } = new RecycleBin();
+
+    /// <summary>What cleanup proves outputs with. Settable for the tests, like <see cref="Bin"/>.</summary>
+    public IVideoStreamHasher? CleanupHasher { get; set; }
     private readonly ClipHighlightService _highlights;
 
     /// <summary>Two FFmpeg frame grabs at a time: enough to fill a strip quickly without swamping a run.</summary>
@@ -98,12 +105,14 @@ public sealed partial class MainWindow : Window
         // pays for one trial encode of nothing rather than one per upload.
         var upscale = new ClipUpscaleService(_runner, _probe, new EncoderCapability(_runner, log), log);
 
+        _remux = new ClipRemuxService(_runner, _probe, new VideoStreamHasher(_runner), log);
         _clipBatch = new ClipBatchService(
-            new ClipRemuxService(_runner, _probe, new VideoStreamHasher(_runner), log),
+            _remux,
             stitch,
             _highlights,
             log,
-            upscale);
+            upscale,
+            fingerprints: new VideoStreamHasher(_runner));
 
         foreach (string warning in _state.LoadWarnings) Log(LogLevel.Warning, warning);
 
@@ -130,6 +139,7 @@ public sealed partial class MainWindow : Window
         LogButton.Click += (_, _) => ShowLog();
         ReloadItem.Click += (_, _) => Reload(keepSelection: true);
         FixTimelinesItem.Click += async (_, _) => await FixTimelinesAsync();
+        CleanupItem.Click += async (_, _) => await OpenCleanupAsync();
 
         SelectNone.Click += (_, _) => SelectWhere(_ => false);
         SelectToday.Click += (_, _) => SelectWhere(row => Rule(LaunchSelection.RecordedToday, row));
@@ -758,6 +768,35 @@ public sealed partial class MainWindow : Window
         {
             UpdatePlay();
         }
+    }
+
+    /// <summary>
+    /// Opens the list of processed clips to delete. Every clip folder in the input folder is
+    /// considered, whatever the list's filters show, because a clip filtered out of view is
+    /// still taking the space.
+    /// </summary>
+    public CleanupWindow? OpenCleanup()
+    {
+        if (Settings.ClipSource != ClipSource.SteamClips || !Directory.Exists(Settings.InputFolder))
+            return null;
+
+        var log = new DelegatePipelineLog((level, message) => Dispatcher.UIThread.Post(() => Log(level, message)));
+        IReadOnlyList<CleanupCandidate> plan = ClipCleanup.Plan(ClipFolder.Discover(Settings.InputFolder), _state.Processed);
+        var cleanup = new ClipCleanup(CleanupHasher ?? new VideoStreamHasher(_runner), Bin, _remux, log);
+        return new CleanupWindow(plan, cleanup, _state.Processed, Bin.IsAvailable);
+    }
+
+    private async Task OpenCleanupAsync()
+    {
+        if (OpenCleanup() is not { } window)
+        {
+            await Dialog.ShowAsync(this, "Delete processed clips", "This works on Steam's own clips: switch to Steam clips, with an input folder that exists.");
+            return;
+        }
+
+        Log(LogLevel.Info, "Deleting processed clips:");
+        await window.ShowDialog(this);
+        if (window.Moved > 0) Reload(keepSelection: true);
     }
 
     private bool _saving;

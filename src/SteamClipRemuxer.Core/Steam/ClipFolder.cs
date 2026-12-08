@@ -29,6 +29,18 @@ public sealed record ClipFolder
     public string FolderName => System.IO.Path.GetFileName(Path.TrimEnd(
         System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
 
+    /// <summary>
+    /// The size of everything in a clip folder but its clip.pb, which is what Steam records in
+    /// clip.pb itself (top-level field 6, measured exactly on a real clip).
+    /// </summary>
+    public static long ContentBytes(string folder)
+    {
+        string manifest = System.IO.Path.GetFullPath(System.IO.Path.Combine(folder, "clip.pb"));
+        return Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+            .Where(f => !string.Equals(System.IO.Path.GetFullPath(f), manifest, StringComparison.OrdinalIgnoreCase))
+            .Sum(f => new FileInfo(f).Length);
+    }
+
     /// <summary>Steam keeps unexported clips here, inside the folder exports are written to.</summary>
     public const string ClipsFolderName = "clips";
 

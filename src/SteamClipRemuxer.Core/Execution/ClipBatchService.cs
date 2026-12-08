@@ -119,8 +119,10 @@ public sealed class ClipBatchService
         ClipStitchService stitch,
         ClipHighlightService highlights,
         IPipelineLog? log = null,
-        ClipUpscaleService? upscale = null)
+        ClipUpscaleService? upscale = null,
+        IVideoStreamHasher? fingerprints = null)
     {
+        _fingerprints = fingerprints;
         _remux = remux;
         _stitch = stitch;
         _highlights = highlights;
@@ -134,6 +136,33 @@ public sealed class ClipBatchService
     /// lossless paths free of it.
     /// </summary>
     private readonly ClipUpscaleService? _upscale;
+
+    /// <summary>
+    /// Hashes each finished output's video stream for the processed log, so the clip can later
+    /// be deleted only once that same file is proved still to be there. Optional: without it
+    /// nothing is recorded and such clips are never offered for deletion.
+    /// </summary>
+    private readonly IVideoStreamHasher? _fingerprints;
+
+    private async Task<string?> FingerprintAsync(string outputPath, CancellationToken ct)
+    {
+        if (_fingerprints is null) return null;
+        try
+        {
+            return await _fingerprints.HashAsync(outputPath, ct).ConfigureAwait(false);
+        }
+        catch (IntegrityCheckException ex)
+        {
+            _log.Warning($"  could not fingerprint {Path.GetFileName(outputPath)}, so its clip will not be offered for deletion: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static long? SourceBytesOf(ClipFolder clip)
+    {
+        try { return ClipFolder.ContentBytes(clip.Path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
 
     /// <summary>
     /// Works out what to upload and what to keep.
@@ -337,7 +366,9 @@ public sealed class ClipBatchService
             string title = ClipTitleFor(listing, settings, remux.OutputPath);
 
             processed.MarkRemuxed(
-                manifest.Id, listing.Clip.FolderName, title, remux.OutputPath, listing.RecordedAt);
+                manifest.Id, listing.Clip.FolderName, title, remux.OutputPath, listing.RecordedAt,
+                outputVideoMd5: await FingerprintAsync(remux.OutputPath, ct).ConfigureAwait(false),
+                sourceBytes: SourceBytesOf(listing.Clip));
 
             var outcome = new ClipOutcome
             {
@@ -419,6 +450,7 @@ public sealed class ClipBatchService
             // The lossless file is what gets filed away, never the scaled copy.
             string moved = FileOrganizer.MoveToUploaded(
                 payload.ArchivePath, Path.GetDirectoryName(payload.ArchivePath)!);
+            processed.MoveOutput(payload.ArchivePath, moved);
 
             return outcome with { Uploaded = true, VideoUrl = result.VideoUrl, OutputPath = moved };
         }
@@ -622,11 +654,13 @@ public sealed class ClipBatchService
             recordedAt: first.RecordedAt, game: first.GameName,
             count: included.Count, fights: fights ?? stitched.Parts.Count);
 
+        string? fingerprint = await FingerprintAsync(stitched.OutputPath, ct).ConfigureAwait(false);
         foreach (ClipListing listing in included)
         {
             processed.MarkRemuxed(
                 listing.Clip.Manifest.Id, listing.Clip.FolderName, title,
-                stitched.OutputPath, listing.RecordedAt, cutToHighlights);
+                stitched.OutputPath, listing.RecordedAt, cutToHighlights,
+                fingerprint, SourceBytesOf(listing.Clip));
         }
 
         processed.Save(onError: m => _log.Warning(m));
@@ -733,6 +767,8 @@ public sealed class ClipBatchService
         // The lossless file is what gets filed away, never the scaled copy.
         string moved = FileOrganizer.MoveToUploaded(
             payload.ArchivePath, Path.GetDirectoryName(payload.ArchivePath)!);
+        processed.MoveOutput(payload.ArchivePath, moved);
+        processed.Save(onError: m => _log.Warning(m));
 
         return outcome with { Uploaded = true, VideoUrl = result.VideoUrl, OutputPath = moved };
     }

@@ -222,6 +222,36 @@ public sealed class ClipRemuxService
         }
     }
 
+    /// <summary>
+    /// Whether an existing file holds exactly this clip's video: its stream hashed against the
+    /// clip's, over the range a remux keeps with Steam's trim respected and with it ignored,
+    /// since either setting may have made it. The same comparison the remux makes, run again
+    /// later - which is what deleting the clip on the strength of that file has to rest on.
+    /// </summary>
+    public async Task<bool> MatchesAsync(ClipFolder clip, string outputPath, CancellationToken ct = default)
+    {
+        string workspace = Path.Combine(Path.GetTempPath(), "sclip-match-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string video = await DashSegments
+                .AssembleAsync(clip.VideoPath, DashSegments.VideoStream, Path.Combine(workspace, "stream0.mp4"), ct)
+                .ConfigureAwait(false);
+            SourceMedia source = await _probe.ProbeAsync(video, ct).ConfigureAwait(false);
+            string output = await _hasher.HashAsync(outputPath, ct).ConfigureAwait(false);
+
+            TimeSpan? trimStart = TrimOffsetFor(clip.Manifest, source.StartTimeSeconds);
+            string trimmed = await HashAsync(video, trimStart, clip.Manifest.Duration, ct).ConfigureAwait(false);
+            if (string.Equals(trimmed, output, StringComparison.OrdinalIgnoreCase)) return true;
+
+            string whole = await _hasher.HashAsync(video, ct).ConfigureAwait(false);
+            return string.Equals(whole, output, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            TryDeleteDirectory(workspace);
+        }
+    }
+
     private async Task<List<string>> AssembleStreamsAsync(
         ClipFolder clip, string workspace, CancellationToken ct)
     {

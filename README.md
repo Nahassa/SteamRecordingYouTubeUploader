@@ -264,6 +264,26 @@ read back and matched against the original and the new `clip.pb` reads back as i
 can stay open: it never sees a half-written clip. Whether Steam shows the new clip straight away or
 only after a restart has not been tried yet.
 
+### Deleting processed clips
+
+**More → Delete processed clips...** lists the Steam clips this app has already turned into files
+and moves the ones you choose to the Recycle Bin. Nothing is deleted outright; where there is no
+Recycle Bin (anything but Windows) the button is off.
+
+- **Kept whole**: the file holds all of the clip. Ticked to start with.
+- **Cut down**: the file holds only part of it - a kill reel, or pieces marked by hand - so
+  deleting the clip loses the rest of the footage. Never ticked unless you tick it.
+- **Kept**: cannot be deleted from here, with the reason: the file has moved or gone, the clip
+  folder has changed since it was processed, or it was processed before fingerprints were kept.
+
+When a clip is processed, the video stream of the file it became is hashed and the hash kept in
+the processed log beside the clip folder's size. Before a clip is moved to the bin its file is
+hashed again, and only the same hash lets it go, so a replaced, re-encoded or damaged file keeps
+its clip. Clips processed before this existed have no hash: one remuxed whole on its own is
+checked the long way, by comparing the file with the clip's own video; a reel or a joined file
+cannot be checked, and stays until it is processed again. Files moved into `uploaded` after an
+upload are followed there.
+
 ### Naming
 
 Settings → **Naming** has three groups: *Whole clip*, *Highlights reel* and *Compilation*, each

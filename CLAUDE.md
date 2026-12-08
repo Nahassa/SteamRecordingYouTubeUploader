@@ -24,8 +24,8 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 577 tests
-dotnet test tests/SteamClipRemuxer.Gui.Tests   # 29 headless window tests
+dotnet test tests/SteamClipRemuxer.Core.Tests  # 589 tests
+dotnet test tests/SteamClipRemuxer.Gui.Tests   # 32 headless window tests
 SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
 ```
 
@@ -114,6 +114,12 @@ Exit code 0 has never been evidence here.
   list) passed.
 - When FFmpeg warns that a result may be incorrect, treat the result as unmeasurable. Parsing
   past such a warning is what made two working encoders look broken.
+
+- Deleting a Steam clip (`ClipCleanup`) needs proof that its output is still the file it was
+  checked against: the output's video stream md5 and the folder's `ContentBytes`, recorded at
+  processing time, are compared again just before each clip goes to the Recycle Bin. Only the
+  bin, never an outright delete. When an output moves (upload → `uploaded`), call
+  `ProcessedClipLog.MoveOutput` so the log follows it; `LocateOutput` covers older logs.
 
 ## Architecture
 

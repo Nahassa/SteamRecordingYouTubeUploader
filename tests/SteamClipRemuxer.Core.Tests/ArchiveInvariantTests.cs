@@ -237,7 +237,8 @@ public class ArchiveInvariantTests : IDisposable
             new ClipStitchService(ffmpeg, probe),
             new ClipHighlightService(ffmpeg, probe, new Hasher()),
             log: null,
-            upscale: new ClipUpscaleService(ffmpeg, probe, capability));
+            upscale: new ClipUpscaleService(ffmpeg, probe, capability),
+            fingerprints: new Hasher());
 
         AppSettings settings = Settings(upscale);
         var processed = new ProcessedClipLog(Array.Empty<ProcessedClip>(), _logFile);
@@ -285,6 +286,17 @@ public class ArchiveInvariantTests : IDisposable
         Assert.DoesNotContain(
             Path.GetFullPath(_output),
             Path.GetFullPath(ffmpeg.ScaledPath!));
+    }
+
+    [Fact]
+    public async Task The_log_follows_the_file_into_uploaded_with_its_fingerprint()
+    {
+        await RunAsync(YouTubeUpscale.Off);
+
+        ProcessedClip entry = Assert.Single(ProcessedClipLog.Load(_logFile).Entries);
+        Assert.Equal(Assert.Single(Archived()), entry.OutputPath);
+        Assert.Equal("same", entry.OutputVideoMd5);
+        Assert.NotNull(entry.SourceBytes);
     }
 
     [Fact]
