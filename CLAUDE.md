@@ -23,8 +23,8 @@ The second command returning anything means the branch is behind. Rebase or star
 ## Build and test
 
 ```bash
-dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamRecordingCompanion.Core.Tests  # 593 tests
+dotnet build                                   # all four projects, 0 warnings expected
+dotnet test tests/SteamRecordingCompanion.Core.Tests  # 550 tests
 dotnet test tests/SteamRecordingCompanion.Gui.Tests   # 32 headless window tests
 SCREENSHOT_DIR=/some/dir dotnet test tests/SteamRecordingCompanion.Gui.Tests --filter Screenshots
 ```
@@ -147,8 +147,8 @@ CI (`.github/workflows/ci.yml`) tests on Linux, builds the solution on Windows, 
 self-contained single-file executables. Packaging runs only on a release, a push to `main`, or
 a manual `workflow_dispatch` — building it on every commit once left a gigabyte of artifacts.
 
-To cut one: push a tag, publish a GitHub release from it, and CI attaches both exes. A
-`workflow_dispatch` run produces the same binaries as a build artifact instead, with a shorter
+To cut one: push a tag, publish a GitHub release from it, and CI attaches the exe. A
+`workflow_dispatch` run produces the same binary as a build artifact instead, with a shorter
 retention, which is the way to try a branch without releasing it.
 
 ## Things the container cannot do

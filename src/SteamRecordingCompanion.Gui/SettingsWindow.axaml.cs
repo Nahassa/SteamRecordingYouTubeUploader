@@ -266,7 +266,6 @@ public sealed partial class SettingsWindow : Window
         CompilationTitle.Text = _settings.YouTubeCompilationTitleTemplate;
         GameNames.Text = SteamApps.FormatOverrides(_settings.GameNames);
 
-        ExportTitle.Text = _settings.YouTubeTitleTemplate;
         Description.Text = _settings.YouTubeDescriptionTemplate;
         Tags.Text = _settings.YouTubeTags;
         Privacy.SelectedItem = _settings.YouTubePrivacyStatus;
@@ -282,7 +281,6 @@ public sealed partial class SettingsWindow : Window
 
         Aspect.SelectedItem = _settings.TargetDisplayAspect;
         if (Aspect.SelectedIndex < 0) Aspect.SelectedIndex = 0;
-        MoveProcessed.IsChecked = _settings.MoveProcessedFiles;
         FastStart.IsChecked = _settings.FastStart;
 
         TimestampBox.SelectionChanged += (_, _) => UpdateExamples();
@@ -316,7 +314,6 @@ public sealed partial class SettingsWindow : Window
         _settings.YouTubeCompilationTitleTemplate = Or(CompilationTitle, TitleTemplate.DefaultCompilationTitle);
         _settings.GameNames = SteamApps.ParseOverrides(GameNames.Text ?? string.Empty);
 
-        _settings.YouTubeTitleTemplate = ExportTitle.Text ?? string.Empty;
         _settings.YouTubeDescriptionTemplate = Description.Text ?? string.Empty;
         _settings.YouTubeTags = Tags.Text ?? string.Empty;
         _settings.YouTubePrivacyStatus = Privacy.SelectedItem as string ?? "private";
@@ -330,7 +327,6 @@ public sealed partial class SettingsWindow : Window
         _settings.UseHardwareEncoder = UseHardware.IsChecked == true;
 
         _settings.TargetDisplayAspect = Aspect.SelectedItem as string ?? "16:9";
-        _settings.MoveProcessedFiles = MoveProcessed.IsChecked == true;
         _settings.FastStart = FastStart.IsChecked == true;
     }
 }

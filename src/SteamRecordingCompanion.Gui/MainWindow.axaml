@@ -11,18 +11,12 @@
   -->
   <DockPanel>
 
-    <!-- 1, 2: source switch and folders in the header. -->
+    <!-- 1, 2: folders in the header. -->
     <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="14,8">
       <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
         <Image Source="/Assets/logo-64.png" Width="24" Height="24" Margin="0,0,10,0" />
         <TextBlock Grid.Column="1" Text="Steam Recording Companion" FontWeight="SemiBold" FontSize="14"
                    VerticalAlignment="Center" Margin="0,0,16,0" />
-        <Border Grid.Column="2" Classes="seg" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal">
-            <RadioButton x:Name="SourceSteam" Classes="seg" GroupName="source" Content="Steam clips" />
-            <RadioButton x:Name="SourceExported" Classes="seg" GroupName="source" Content="Exported files" />
-          </StackPanel>
-        </Border>
         <!-- In the star column and right-aligned, so it is the thing that gives way when narrow. -->
         <Button x:Name="FolderChip" Grid.Column="3" Classes="quiet" Margin="12,0,6,0" HorizontalAlignment="Right"
                 ToolTip.Tip="Input and output folders. Click to change them.">

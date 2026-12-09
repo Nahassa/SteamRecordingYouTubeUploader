@@ -1,5 +1,4 @@
 using SteamRecordingCompanion.Core.Configuration;
-using SteamRecordingCompanion.Core.Files;
 using SteamRecordingCompanion.Core.Highlights;
 using SteamRecordingCompanion.Core.Planning;
 using SteamRecordingCompanion.Core.Steam;

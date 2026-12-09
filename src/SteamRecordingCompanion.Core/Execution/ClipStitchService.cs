@@ -291,7 +291,7 @@ public sealed class ClipStitchService
             // folder; writing the compilation over one of its own parts would destroy it.
             foreach ((StitchInput input, _) in kept)
             {
-                if (RemuxService.IsSameFile(input.Path, outputPath))
+                if (IsSameFile(input.Path, outputPath))
                 {
                     throw new InvalidOperationException(
                         $"The compilation would be written over '{Path.GetFileName(input.Path)}'. "
@@ -367,7 +367,7 @@ public sealed class ClipStitchService
         SourceMedia media = await _probe.ProbeAsync(part.Path, ct).ConfigureAwait(false);
         string outputPath = Path.Combine(outputDirectory, outputFileName(1) + ".mp4");
 
-        if (RemuxService.IsSameFile(part.Path, outputPath))
+        if (IsSameFile(part.Path, outputPath))
         {
             throw new InvalidOperationException(
                 $"The output would be written over '{Path.GetFileName(part.Path)}'. "
@@ -592,5 +592,19 @@ public sealed class ClipStitchService
     {
         try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); }
         catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Whether two paths name the same file, so an output can never overwrite one of its inputs.</summary>
+    public static bool IsSameFile(string a, string b)
+    {
+        try
+        {
+            return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b),
+                OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
     }
 }

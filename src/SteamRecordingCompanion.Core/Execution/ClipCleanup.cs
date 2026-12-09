@@ -105,6 +105,9 @@ public sealed class ClipCleanup
         return candidates;
     }
 
+    /// <summary>The folder older versions moved an output into after uploading it.</summary>
+    public const string LegacyUploadedFolderName = "uploaded";
+
     /// <summary>
     /// Where a clip's output is now. Before the log followed uploads it kept the path the file
     /// was written to, and an upload moves the file into "uploaded" beside it, so that is looked
@@ -117,7 +120,7 @@ public sealed class ClipCleanup
 
         string? folder = Path.GetDirectoryName(entry.OutputPath);
         if (folder is null) return null;
-        string uploaded = Path.Combine(folder, Files.FileOrganizer.UploadedFolderName, Path.GetFileName(entry.OutputPath));
+        string uploaded = Path.Combine(folder, LegacyUploadedFolderName, Path.GetFileName(entry.OutputPath));
         return File.Exists(uploaded) ? uploaded : null;
     }
 

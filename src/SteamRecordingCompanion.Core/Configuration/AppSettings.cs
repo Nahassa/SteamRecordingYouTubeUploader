@@ -16,12 +16,7 @@ public sealed class AppSettings
     /// <summary>Display aspect the output should present at, as "N:D". 16:9 gives the stretched look.</summary>
     public string TargetDisplayAspect { get; set; } = "16:9";
 
-    public bool MoveProcessedFiles { get; set; } = true;
     public bool FastStart { get; set; } = true;
-
-    /// <summary>Where clips are read from. See <see cref="Configuration.ClipSource"/>.</summary>
-    [JsonConverter(typeof(JsonStringEnumConverter))]
-    public ClipSource ClipSource { get; set; } = ClipSource.ExportedFiles;
 
     /// <summary>
     /// Clips shorter than this many seconds are included; a clip of exactly this length is not.
@@ -179,7 +174,6 @@ public sealed class AppSettings
     public int SplitterDistance { get; set; }
 
     public bool EnableYouTubeUpload { get; set; }
-    public string YouTubeTitleTemplate { get; set; } = "{game} - {clip}";
     public string YouTubeDescriptionTemplate { get; set; } = "Recorded {recording_date}";
     public string YouTubeTags { get; set; } = "gaming,gameplay";
     public string YouTubePrivacyStatus { get; set; } = "private";

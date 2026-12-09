@@ -21,11 +21,27 @@ public class ClipFilterTests
     }
 
     [Fact]
-    public void Default_source_is_the_existing_exported_file_workflow()
+    public void Settings_saved_with_the_exported_files_options_still_load()
     {
-        // Reading Steam's clip folders replaces the export step, so it is opt-in rather than a
-        // change of behaviour for an existing install.
-        Assert.Equal(ClipSource.ExportedFiles, new AppSettings().ClipSource);
+        // Settings files from before exported files were dropped still carry the source switch,
+        // the processed/ move and the export title. They must load, keeping everything else.
+        string path = Path.Combine(Path.GetTempPath(), "settings-" + Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(path, """
+            {"InputFolder":"D:/rec","ClipSource":"ExportedFiles","MoveProcessedFiles":true,
+             "YouTubeTitleTemplate":"{game} - {clip}","MaxClipSeconds":90}
+            """);
+        try
+        {
+            string? error = null;
+            AppSettings loaded = AppSettings.Load(path, m => error = m);
+            Assert.Null(error);
+            Assert.Equal("D:/rec", loaded.InputFolder);
+            Assert.Equal(90, loaded.MaxClipSeconds);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Theory]

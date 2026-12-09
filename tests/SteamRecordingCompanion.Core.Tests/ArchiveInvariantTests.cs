@@ -1,6 +1,5 @@
 using SteamRecordingCompanion.Core.Configuration;
 using SteamRecordingCompanion.Core.Execution;
-using SteamRecordingCompanion.Core.Files;
 using SteamRecordingCompanion.Core.Probing;
 using SteamRecordingCompanion.Core.Steam;
 using SteamRecordingCompanion.Core.Youtube;
@@ -213,7 +212,6 @@ public class ArchiveInvariantTests : IDisposable
         // The fake FFmpeg copies rather than trims, so the crop is left off to keep the
         // integrity hash comparing like with like.
         RespectSteamCrop = false,
-        MoveProcessedFiles = false,
         SkipAlreadyProcessed = false,
         EnableYouTubeUpload = true,
         YouTubeUpscale = upscale,
@@ -293,7 +291,7 @@ public class ArchiveInvariantTests : IDisposable
 
         ProcessedClip entry = Assert.Single(ProcessedClipLog.Load(_logFile).Entries);
         Assert.NotNull(entry.UploadedAt);
-        Assert.False(Directory.Exists(Path.Combine(_output, FileOrganizer.UploadedFolderName)));
+        Assert.False(Directory.Exists(Path.Combine(_output, ClipCleanup.LegacyUploadedFolderName)));
         Assert.Equal(Assert.Single(Archived()), entry.OutputPath);
         Assert.Equal("same", entry.OutputVideoMd5);
         Assert.NotNull(entry.SourceBytes);

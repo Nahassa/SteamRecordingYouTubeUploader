@@ -207,11 +207,7 @@
         <!-- YouTube. -->
         <StackPanel x:Name="YouTubePage" Classes="page">
           <TextBlock Classes="h1" Text="YouTube" />
-          <TextBlock Classes="mute" Text="Uploading is switched on and off on the main window, beside the button that starts a run. Titles for Steam clips are set under Naming." />
-          <Grid Classes="row" ColumnDefinitions="210,*">
-            <TextBlock Text="Title for exported files" />
-            <TextBox x:Name="ExportTitle" Grid.Column="1" Classes="template" />
-          </Grid>
+          <TextBlock Classes="mute" Text="Uploading is switched on and off on the main window, beside the button that starts a run. Titles are set under Naming." />
           <Grid Classes="row" ColumnDefinitions="210,*">
             <TextBlock Text="Description" />
             <TextBox x:Name="Description" Grid.Column="1" Classes="template" />
@@ -264,7 +260,6 @@
             <ComboBox x:Name="Aspect" Grid.Column="1" Width="160" />
           </Grid>
           <TextBlock Classes="mute" Text="The video stream is always copied, never re-encoded: the aspect is a tag, so the output is bit-identical to the recording." />
-          <CheckBox x:Name="MoveProcessed" Content="Move originals into processed/" />
           <CheckBox x:Name="FastStart" Content="Optimise for playback (faststart)" />
         </StackPanel>
       </Panel>
