@@ -1,4 +1,4 @@
-# Steam Clip Remuxer
+# Steam Recording Companion
 
 Turns Steam's 4:3 Counter-Strike recordings into stretched 16:9 clips **without
 re-encoding them**, then optionally uploads them to YouTube.
@@ -475,14 +475,17 @@ Upscaling applies to Steam clips uploaded through the GUI — single clips, comp
 highlights reels alike. The CLI's exported-file path uploads verbatim.
 
 OAuth setup is in [docs/YOUTUBE_SETUP.md](docs/YOUTUBE_SETUP.md). Credentials, tokens and
-settings live in `%APPDATA%\SteamClipRemuxer`.
+settings live in `%APPDATA%\SteamRecordingCompanion`. The app was called Steam Clip Remuxer
+before; the first time it runs under the new name it copies everything from
+`%APPDATA%\SteamClipRemuxer` across - settings, the processed log, names, edits and the YouTube
+sign-in - and leaves the old folder where it was.
 
 ## Layout
 
 ```
-src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
-src/SteamClipRemuxer.Cli/     sclip
-src/SteamClipRemuxer.Gui/     Avalonia window
+src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
+src/SteamRecordingCompanion.Cli/     sclip
+src/SteamRecordingCompanion.Gui/     Avalonia window
 tests/                       Core: 577 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
 ```
 
@@ -505,8 +508,8 @@ Encoder policy, and the defects this rewrite exists to remove, are documented in
 ## Building
 
 ```
-dotnet test tests/SteamClipRemuxer.Core.Tests    # runs anywhere
-dotnet test tests/SteamClipRemuxer.Gui.Tests     # headless, runs anywhere
-SCREENSHOT_DIR=shots dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
-dotnet build SteamClipRemuxer.sln
+dotnet test tests/SteamRecordingCompanion.Core.Tests    # runs anywhere
+dotnet test tests/SteamRecordingCompanion.Gui.Tests     # headless, runs anywhere
+SCREENSHOT_DIR=shots dotnet test tests/SteamRecordingCompanion.Gui.Tests --filter Screenshots
+dotnet build SteamRecordingCompanion.sln
 ```

@@ -24,9 +24,9 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 589 tests
-dotnet test tests/SteamClipRemuxer.Gui.Tests   # 32 headless window tests
-SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
+dotnet test tests/SteamRecordingCompanion.Core.Tests  # 593 tests
+dotnet test tests/SteamRecordingCompanion.Gui.Tests   # 32 headless window tests
+SCREENSHOT_DIR=/some/dir dotnet test tests/SteamRecordingCompanion.Gui.Tests --filter Screenshots
 ```
 
 `TreatWarningsAsErrors` is on for Core. A warning is a build failure, not a suggestion.
@@ -70,7 +70,7 @@ from that setting. Write "the buffer length", not 120, and never hard-code it ou
 
 ## A real clip folder, and what it showed
 
-`tests/SteamClipRemuxer.Core.Tests/Fixtures/clip_730_20261204_170544/` is a real clip trimmed in
+`tests/SteamRecordingCompanion.Core.Tests/Fixtures/clip_730_20261204_170544/` is a real clip trimmed in
 Steam to 52.839s: `clip.pb`, `session.mpd`, the timeline (other players renamed Bot1-Bot5) and the
 two init segments. No video; tests write one-byte stand-ins for the chunks. Measured on it:
 
@@ -124,7 +124,11 @@ Exit code 0 has never been evidence here.
 
 ## Architecture
 
-`SteamClipRemuxer.Core` has **no UI reference and must never gain one** — the pipeline takes a
+The app was called Steam Clip Remuxer until December 2026. `AppPaths.Resolve` copies the old
+`%APPDATA%\SteamClipRemuxer` folder to the new one on first run; never drop that, or users lose
+their processed log and YouTube sign-in.
+
+`SteamRecordingCompanion.Core` has **no UI reference and must never gain one** — the pipeline takes a
 request object and reports through `IProgress<T>` and `IPipelineLog`. This is enforced by the
 project structure, and it is what makes the UI replaceable.
 

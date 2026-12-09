@@ -1,0 +1,271 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SteamRecordingCompanion.Gui"
+        x:Class="SteamRecordingCompanion.Gui.MainWindow"
+        Title="Steam Recording Companion"
+        Icon="/Assets/app.ico"
+        Width="1180" Height="720" MinWidth="820" MinHeight="520">
+  <!--
+    In the order the work is done: pick the source at the top, pick the clips on the left, see
+    what each will become on the right, and press the one button at the bottom.
+  -->
+  <DockPanel>
+
+    <!-- 1, 2: source switch and folders in the header. -->
+    <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="14,8">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto">
+        <Image Source="/Assets/logo-64.png" Width="24" Height="24" Margin="0,0,10,0" />
+        <TextBlock Grid.Column="1" Text="Steam Recording Companion" FontWeight="SemiBold" FontSize="14"
+                   VerticalAlignment="Center" Margin="0,0,16,0" />
+        <Border Grid.Column="2" Classes="seg" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="SourceSteam" Classes="seg" GroupName="source" Content="Steam clips" />
+            <RadioButton x:Name="SourceExported" Classes="seg" GroupName="source" Content="Exported files" />
+          </StackPanel>
+        </Border>
+        <!-- In the star column and right-aligned, so it is the thing that gives way when narrow. -->
+        <Button x:Name="FolderChip" Grid.Column="3" Classes="quiet" Margin="12,0,6,0" HorizontalAlignment="Right"
+                ToolTip.Tip="Input and output folders. Click to change them.">
+          <Grid ColumnDefinitions="Auto,*">
+            <Path Classes="glyph" Data="M2,5 H8 L10,7 H18 V15 H2 Z" Width="14" Height="14" Margin="0,0,8,0" />
+            <TextBlock x:Name="FolderText" Grid.Column="1" MaxWidth="460" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Button>
+        <Button x:Name="LogButton" Grid.Column="4" Classes="quiet icon" Margin="0,0,6,0" ToolTip.Tip="Show the log">
+          <Path Classes="glyph" Data="M5,3 H15 V17 H5 Z M8,7 H12 M8,10 H12 M8,13 H11" />
+        </Button>
+        <Button x:Name="SettingsButton" Grid.Column="5" Classes="quiet icon" Margin="0,0,6,0" ToolTip.Tip="Settings">
+          <Path Classes="glyph" Data="M3,5 H17 M3,10 H17 M3,15 H17 M7,3 V7 M13,8 V12 M9,13 V17" />
+        </Button>
+        <Button x:Name="MoreButton" Grid.Column="6" Classes="quiet icon" ToolTip.Tip="More">
+          <StackPanel Orientation="Horizontal" Spacing="3">
+            <Ellipse Width="3.5" Height="3.5" Fill="{Binding $parent[Button].Foreground}" />
+            <Ellipse Width="3.5" Height="3.5" Fill="{Binding $parent[Button].Foreground}" />
+            <Ellipse Width="3.5" Height="3.5" Fill="{Binding $parent[Button].Foreground}" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem x:Name="ReloadItem" Header="Reload clips" InputGesture="F5" />
+              <MenuItem x:Name="FixTimelinesItem" Header="Fix timelines" />
+              <Separator />
+              <MenuItem x:Name="CleanupItem" Header="Delete processed clips..." />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- Status: where the run is. -->
+    <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" Padding="14,6">
+      <Grid ColumnDefinitions="Auto,Auto,*">
+        <ProgressBar x:Name="RunProgress" Width="180" Height="6" MinHeight="6" Minimum="0" Maximum="1"
+                     VerticalAlignment="Center" CornerRadius="3" Foreground="{StaticResource Action}" />
+        <TextBlock x:Name="ClipCount" Grid.Column="1" Classes="mute" Margin="12,0,0,0" VerticalAlignment="Center" />
+        <TextBlock x:Name="Status" Grid.Column="2" Classes="mute" Margin="12,0,0,0" VerticalAlignment="Center"
+                   TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </Border>
+
+    <!-- 8, 9: one run panel. The highlight options appear only when a ticked clip is a reel. -->
+    <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" Padding="14,10">
+      <Grid ColumnDefinitions="*,Auto">
+        <WrapPanel x:Name="RunOptions" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Classes="mute" Text="All ticked:" VerticalAlignment="Center" Margin="0,0,8,6" />
+          <Border Classes="seg" Margin="0,0,14,6" VerticalAlignment="Center"
+                  ToolTip.Tip="Sets every ticked clip at once. To mix, use the switch on each row, or the one beside the preview.">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="ModeWhole" Classes="seg" GroupName="mode" Content="Whole clip" />
+              <RadioButton x:Name="ModeHighlights" Classes="seg" GroupName="mode" Content="Kill highlights" />
+            </StackPanel>
+          </Border>
+          <TextBlock x:Name="MixedNote" Classes="mute" Text="Mixed" VerticalAlignment="Center"
+                     Margin="-6,0,14,6" IsVisible="False" />
+          <ToggleSwitch x:Name="Join" OnContent="Join into one video" OffContent="Join into one video"
+                        Margin="0,0,14,6" VerticalAlignment="Center"
+                        ToolTip.Tip="Join the ticked clips into one video. Reels and whole clips are joined separately." />
+          <StackPanel x:Name="CuttingOptions" Orientation="Horizontal" Spacing="14" Margin="0,0,14,6">
+            <!-- For whole matches. A clip no longer than Steam's buffer counts every kill and has no intro or outro. -->
+            <StackPanel x:Name="MatchOptions" Orientation="Horizontal" Spacing="14">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Classes="mute" Text="Min kills" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="MinKills" Minimum="1" Maximum="5" Increment="1" FormatString="0"
+                             Width="96" ToolTip.Tip="Keep only rounds with at least this many kills." />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Classes="mute" Text="Intro" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="Intro" Minimum="0" Maximum="120" Increment="3" FormatString="0 s" Width="104"
+                             ToolTip.Tip="Seconds from the very start of the clip kept ahead of the first fight. 0 for none." />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <TextBlock Classes="mute" Text="Outro" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="Outro" Minimum="0" Maximum="120" Increment="3" FormatString="0 s" Width="104"
+                             ToolTip.Tip="Seconds from the very end of the clip - the final scoreboard - kept after the last fight. 0 for none." />
+            </StackPanel>
+            </StackPanel>
+            <CheckBox x:Name="StopBeforeDeaths" Content="Stop before deaths" VerticalAlignment="Center" />
+          </StackPanel>
+        </WrapPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <ToggleSwitch x:Name="Upload" OnContent="Upload" OffContent="Upload" VerticalAlignment="Center"
+                        ToolTip.Tip="Upload each result to YouTube when it is done." />
+          <Button x:Name="Go" Classes="go" MinWidth="160" HorizontalContentAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid x:Name="Split" ColumnDefinitions="3*,4,2*">
+
+      <!-- 3, 4, 5: the list. -->
+      <DockPanel x:Name="ListPane">
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,8">
+          <Grid ColumnDefinitions="*,Auto">
+            <WrapPanel x:Name="Filters" Orientation="Horizontal" />
+            <Button x:Name="SelectButton" Grid.Column="1" Classes="quiet" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock x:Name="SelectText" Text="Select" />
+                <Path Classes="glyph" Data="M5,8 L10,13 L15,8" Width="10" Height="10" />
+              </StackPanel>
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuItem x:Name="SelectNone" Header="Nothing" />
+                  <MenuItem x:Name="SelectToday" Header="Recorded today" />
+                  <MenuItem x:Name="SelectSinceLast" Header="Recorded since last session" />
+                  <MenuItem x:Name="SelectAll" Header="Everything shown" />
+                  <Separator />
+                  <MenuItem x:Name="SelectInvert" Header="Invert" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
+        </Border>
+
+        <Panel>
+          <ListBox x:Name="Clips" Classes="clips" SelectionMode="Single">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local:ClipRow">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="14,7" Opacity="{Binding RowOpacity}">
+                  <CheckBox IsChecked="{Binding IsChecked}" VerticalAlignment="Center" Margin="0,0,6,0" MinWidth="0" />
+                  <Border Grid.Column="1" Width="72" Height="40" CornerRadius="5" ClipToBounds="True"
+                          Background="{DynamicResource Raise}" Margin="0,0,12,0">
+                    <Panel>
+                      <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                      <Border Background="#AA000000" CornerRadius="3" Padding="3,0"
+                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="3,2"
+                              IsVisible="{Binding LengthText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding LengthText}" FontSize="10" Foreground="White" />
+                      </Border>
+                    </Panel>
+                  </Border>
+                  <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Classes="mute" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <Border Classes="pill" IsVisible="{Binding ShowNew}"><TextBlock Text="New" Foreground="{DynamicResource PillNew}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding ShowRemuxed}"><TextBlock Text="Remuxed" Foreground="{DynamicResource PillDone}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding ShowReel}"><TextBlock Text="Reel made" Foreground="{DynamicResource PillReel}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding ShowUploaded}"><TextBlock Text="Uploaded" Foreground="{DynamicResource PillUp}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding ShowPending}"><TextBlock Text="Pending upload" Foreground="{DynamicResource PillWait}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding ShowMissing}"><TextBlock Text="Output missing" Foreground="{DynamicResource PillWarn}" /></Border>
+                    <Border Classes="pill" IsVisible="{Binding IsEdited}" ToolTip.Tip="Sections marked or dropped by hand."><TextBlock Text="Edited" Foreground="{DynamicResource Example}" /></Border>
+                    <Border Classes="seg small" IsVisible="{Binding IsSteamClip}" Margin="6,0,0,0"
+                            ToolTip.Tip="What this clip becomes: the whole clip, or a reel of its kills. Each clip has its own.">
+                      <StackPanel Orientation="Horizontal">
+                        <RadioButton Classes="seg small" Content="Whole" IsChecked="{Binding IsWhole}" />
+                        <RadioButton Classes="seg small reel" Content="Highlights" IsChecked="{Binding IsHighlights}" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock x:Name="EmptyText" Classes="mute" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     TextAlignment="Center" MaxWidth="360" IsVisible="False" />
+        </Panel>
+      </DockPanel>
+
+      <GridSplitter Grid.Column="1" Background="{DynamicResource Line}" ResizeDirection="Columns" Width="1" Margin="1,0,2,0" />
+
+      <!-- 6, 7: what the selected clip becomes. -->
+      <ScrollViewer x:Name="InspectorScroll" Grid.Column="2" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel x:Name="Inspector" Margin="14" Spacing="12">
+          <Border CornerRadius="8" ClipToBounds="True" Background="Black" MaxHeight="230" HorizontalAlignment="Left">
+            <Viewbox Stretch="Uniform">
+              <Panel x:Name="PreviewFrame" Width="1600" Height="900">
+                <Image x:Name="PreviewImage" Stretch="Fill" />
+                <Border x:Name="PreviewBadge" Background="#AA000000" CornerRadius="10" Padding="16,6"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="24" IsVisible="False">
+                  <TextBlock x:Name="PreviewBadgeText" Foreground="White" FontSize="36" />
+                </Border>
+              </Panel>
+            </Viewbox>
+          </Border>
+          <TextBlock x:Name="ClipInfo" Classes="mute" Text="Select a clip to see what it becomes." />
+
+          <Border x:Name="OutputCard" Classes="card" IsVisible="False">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="key" Text="What this run makes" x:Name="OutputHeading" />
+              <Border x:Name="InspectMode" Classes="seg" HorizontalAlignment="Left" Margin="0,4,0,2">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="InspectWhole" Classes="seg" GroupName="inspect" Content="Whole clip" />
+                  <RadioButton x:Name="InspectHighlights" Classes="seg reel" GroupName="inspect" Content="Kill highlights" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="key" Text="Name" Margin="0,6,0,2" />
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBox x:Name="NameBox" Watermark="Name"
+                         ToolTip.Tip="Edit to name this clip yourself; it beats every template, for the file and the YouTube title alike. F2 jumps here." />
+                <Button x:Name="ResetName" Grid.Column="1" Classes="quiet" Content="Reset" Margin="6,0,0,0"
+                        ToolTip.Tip="Go back to the name the templates build." />
+              </Grid>
+              <TextBlock Classes="key" Text="File" Margin="0,8,0,0" />
+              <SelectableTextBlock x:Name="FileText" TextWrapping="Wrap" />
+              <TextBlock x:Name="TitleKey" Classes="key" Text="YouTube title" Margin="0,8,0,0" />
+              <SelectableTextBlock x:Name="TitleText" TextWrapping="Wrap" />
+              <TextBlock x:Name="JoinNote" Classes="mute" Margin="0,8,0,0" IsVisible="False" />
+            </StackPanel>
+          </Border>
+
+          <Border x:Name="KeptCard" Classes="card" IsVisible="False">
+            <StackPanel Spacing="6">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="key" Text="What gets kept" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                  <Button x:Name="ShowAll" Classes="quiet" Content="Show all" IsVisible="False" Padding="8,2" FontSize="11"
+                          ToolTip.Tip="Zoom back out to the whole clip (0 on the timeline)." />
+                  <Button x:Name="ResetSections" Classes="quiet" Content="Reset to automatic" IsVisible="False"
+                          Padding="8,2" FontSize="11"
+                          ToolTip.Tip="Forget the sections marked and dropped by hand on this clip." />
+                </StackPanel>
+              </Grid>
+              <local:KillTimeline x:Name="Timeline" />
+              <local:FrameStrip x:Name="Frames" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="PlaySection" Classes="quiet" Padding="10,4" IsEnabled="False"
+                        ToolTip.Tip="Writes the selected piece out, exactly as the run would cut it, and opens it in your video player.">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="glyph" Data="M 4,2 L 14,8 L 4,14 Z" Width="12" Height="12" />
+                    <TextBlock x:Name="PlayText" Text="Play selected piece" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="SaveClip" Classes="quiet" Padding="10,4" IsEnabled="False"
+                        ToolTip.Tip="Saves the selected piece as a new clip beside this one, in Steam's own layout: the same chunks copied byte for byte, named for now as Steam names clips. This clip is not changed.">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Classes="glyph" Data="M 2,3 H 9 L 11,5 H 14 V 13 H 2 Z M 8,7 V 11 M 6,9 H 10" Width="12" Height="12" />
+                    <TextBlock x:Name="SaveClipText" Text="Save as new clip" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <TextBlock x:Name="EditHint" Classes="mute" FontSize="11"
+                         Text="Scroll to zoom, Shift+scroll to pan. Drag across to keep a section. Click a piece, then Delete or right-click, to drop it; drag its edges to move them. Dashed pieces were dropped: click to bring them back. Everything snaps to Steam's 3-second chunks." />
+              <TextBlock x:Name="KeptText" Classes="mute" />
+              <CheckBox x:Name="CutQuiet" Content="Cut the quiet stretches between kills" IsVisible="False"
+                        ToolTip.Tip="Off: each round is one piece, from its first kill to its last. On: only the fights, with the time between them dropped. Saved for this clip." />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

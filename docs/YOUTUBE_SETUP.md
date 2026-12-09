@@ -1,18 +1,18 @@
 # YouTube Upload Setup Guide
 
-This guide explains how to set up YouTube upload functionality in the Steam Clip Remuxer.
+This guide explains how to set up YouTube upload functionality in the Steam Recording Companion.
 
 ## Prerequisites
 
 - Google Account
 - Access to Google Cloud Console
-- Steam Clip Remuxer installed
+- Steam Recording Companion installed
 
 ## Step 1: Create a Google Cloud Project
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com)
 2. Click "Select a project" → "New Project"
-3. Enter a project name (e.g., "Steam Clip Remuxer")
+3. Enter a project name (e.g., "Steam Recording Companion")
 4. Click "Create"
 
 ## Step 2: Enable YouTube Data API v3
@@ -27,7 +27,7 @@ This guide explains how to set up YouTube upload functionality in the Steam Clip
 2. Click "Create Credentials" → "OAuth client ID"
 3. If prompted, configure the OAuth consent screen:
    - User Type: External
-   - App name: "Steam Clip Remuxer" (or your choice)
+   - App name: "Steam Recording Companion" (or your choice)
    - User support email: Your email
    - Developer contact: Your email
    - Click "Save and Continue"
@@ -36,21 +36,21 @@ This guide explains how to set up YouTube upload functionality in the Steam Clip
    - Click "Save and Continue"
 4. Back to "Create OAuth client ID":
    - Application type: "Desktop app"
-   - Name: "Steam Clip Remuxer Desktop"
+   - Name: "Steam Recording Companion Desktop"
    - Click "Create"
 5. Download the JSON file (click the download button)
 
 ## Step 4: Install the Credentials File
 
 1. Rename the downloaded JSON file to exactly: `youtube_credentials.json`
-2. Place it in `%APPDATA%\SteamClipRemuxer` (paste that into the Explorer address
+2. Place it in `%APPDATA%\SteamRecordingCompanion` (paste that into the Explorer address
    bar). The app creates the folder on first run.
 
 Not beside the .exe: the app is published as a single file, and installed under
 Program Files it cannot write next to itself without elevation.
 
 ```
-%APPDATA%\SteamClipRemuxer\
+%APPDATA%\SteamRecordingCompanion\
 ├── youtube_credentials.json  ← Place here
 ├── settings.json             ← written by the app
 └── youtube_token\            ← written after you sign in
@@ -58,7 +58,7 @@ Program Files it cannot write next to itself without elevation.
 
 ## Step 5: Authenticate in the App
 
-1. Launch SteamClipRemuxer.exe
+1. Launch SteamRecordingCompanion.exe
 2. Click "Settings", tick "Upload to YouTube after remuxing", click OK
 3. Click "Remux Selected". There is no separate sign-in button: the app
    authenticates on the first remux after upload is enabled
@@ -100,7 +100,7 @@ Example:
 Gameplay recorded on {date}
 
 Original file: {filename_ext}
-Converted with Steam Clip Remuxer
+Converted with Steam Recording Companion
 ```
 
 ### Tags
@@ -129,7 +129,7 @@ Select the YouTube category that best fits your content:
 ## Troubleshooting
 
 ### "No OAuth client file"
-- Make sure `youtube_credentials.json` is in `%APPDATA%\SteamClipRemuxer`
+- Make sure `youtube_credentials.json` is in `%APPDATA%\SteamRecordingCompanion`
 - Check the filename is exactly `youtube_credentials.json`
 - The message names the folder it looked in; open that path directly
 
@@ -171,7 +171,7 @@ To check your quota usage:
 
 - Keep `youtube_credentials.json` private (don't share it)
 - The app stores authentication tokens in the `youtube_token` folder beside it
-- Both live in `%APPDATA%\SteamClipRemuxer`, outside the repository
+- Both live in `%APPDATA%\SteamRecordingCompanion`, outside the repository
 - You can revoke access anytime in [Google Account Settings](https://myaccount.google.com/permissions)
 
 ## Template Examples
