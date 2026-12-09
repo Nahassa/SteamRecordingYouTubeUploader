@@ -1,4 +1,4 @@
-# Steam Clip Remuxer
+# Steam Recording Companion
 
 Turns Steam's 4:3 Counter-Strike recordings into stretched 16:9 clips **without
 re-encoding them**, then optionally uploads them to YouTube.
@@ -107,8 +107,16 @@ A clip already remuxed or uploaded is never ticked for you.
 the same switch under *This clip becomes* beside the preview for the selected clip. One run can
 cut a whole-map clip into a reel and remux a short clip of a single moment as it is. The *All
 ticked: Whole clip | Kill highlights* switch at the bottom sets every ticked clip at once, shows
-*Mixed* when they differ, and is remembered as the mode new clips start in. Exported
+*Mixed* when they differ, and is remembered as the mode new matches start in. Exported
 files are always whole.
+
+What a clip starts as depends on its length against Steam's recording buffer, which is a Steam
+setting and so a setting here too: *List clips shorter than* under Settings → Library, 120 seconds
+by default. A clip **exactly** that long was never trimmed in Steam, so it is mostly
+footage around the moment: it starts as **Highlights**. A clip **shorter** than the buffer was
+trimmed in Steam, so someone already chose what to keep: it starts **Whole**. A clip **longer**
+than the buffer is a match, and starts in the remembered mode. Untick *Start unedited clips as
+kill highlights* under Settings → Highlights to have unedited clips follow the remembered mode too.
 
 **Right panel.** The preview shows the clip at its display aspect. *This clip becomes* gives
 the file name and YouTube title for the clip's current mode, from the same code the run uses. Edit
@@ -129,8 +137,9 @@ window follows Windows' light or dark setting.
 Set a game's name under Settings → Naming → Game names, as `730 = CS2`, one per line. A clip folder
 identifies its game only by app id, so without an entry an unrecognised game is called "App 440".
 
-Originals move to `<input>/processed/`. If YouTube upload is on, uploaded clips move to
-`<output>/uploaded/` — they are kept, not deleted, so you can still play them locally.
+Steam clips stay where they are written; the processed log records which were uploaded, and the
+clip list shows it. Exported video files are tracked by folder instead: originals move to
+`<input>/processed/`, and if YouTube upload is on, uploaded files move to `<output>/uploaded/`.
 Steam's own clip folders are only ever read; nothing is written back into them.
 
 ### Stitching clips together
@@ -160,6 +169,14 @@ Set a clip to **Highlights** and it is cut down to the fights in it, dropping ev
 them. Steam clips only — the kill times come out of the clip's timeline, and an exported file does
 not have one.
 
+**A short clip is one moment, so it is cut as one.** A clip no longer than the buffer (the same Library setting) counts every
+kill and has no intro or outro, whatever the run panel says; those boxes are for whole matches and
+hide when only short clips are being cut. By default it keeps each round in one piece, from the
+first kill to the last, so an ace with a quiet stretch in it plays as one moment. Tick **Cut the
+quiet stretches between kills** under the timeline to drop that time instead. That choice is per
+clip, saved with the clip, and also works the other way round: a match reel cuts the quiet
+stretches by default, and unticking it keeps each of its rounds whole.
+
 In the run panel: **Stop before deaths** ends a run before you get killed rather than carrying past it,
 and **Min kills/round** keeps only rounds where that many of your kills are inside the clip.
 **Intro** keeps that many seconds from the very start of the clip ahead of the first fight, and
@@ -174,6 +191,11 @@ from warmup** is ticked in Settings. On a clip of a whole map the warmup kill is
 so every reel used to open on a few seconds of warmup. That looked like an intro, but it was never
 meant to be one. A fight that ended before the clip's footage begins is also dropped now, rather
 than being clamped onto the first chunk.
+
+Leaving a match and rejoining it does not lose the rest of it. Steam closes the match's phase when
+you drop to the menu and opens no new one when you come back, so on one measured Mirage session
+rounds 4 to 23 had no phase at all and every kill in them was taken for warmup. Rounds that start
+after a phase has closed now count as the match, until the game next leaves play.
 
 **Three seconds is the finest cut, and that is not a setting.** Steam writes its recording as
 3-second DASH chunks with one keyframe at the start of each — measured at 4125.010, 4128.010 and
@@ -201,6 +223,67 @@ everything there.
 
 Untouched clips are where this pays off most, and they are exactly what the duration threshold
 hides — so Settings has **Also list clips at or above the threshold** to bring them back.
+
+### Picking the pieces by hand
+
+The strip under **What gets kept** is editable, on a whole clip as much as on a reel. What it shows
+is exactly what the run will cut.
+
+- **Drag across it** to keep a section. On a reel the section is added to the automatic cut; on a
+  whole clip, marking any section means only the marked sections are kept, and they are **joined
+  into one file**.
+- **Click a piece** to select it, then press **Delete** (or right-click it) to drop it. A dropped
+  automatic piece stays on the strip with a dashed outline; click it to bring it back.
+- **Drag a selected piece's edges** to move them.
+- **Scroll** to zoom around the pointer, **Shift+scroll** to pan, **0** or **Show all** to fit the
+  whole clip again. A 38-minute match is 765 chunks; zoomed in, each one is drawn.
+- **Reset to automatic** forgets the hand edits for that clip.
+
+Everything snaps to Steam's 3-second chunks, for the reason given above. Edits are saved per clip
+in `clip_edits.json` beside the settings, as chunk numbers, so they survive a restart and change
+nothing in the clip folder. An edited clip carries an **Edited** tag in the list.
+
+Under the timeline, a row of frames follows the zoom. Each is the first frame of the chunk under
+it, so it is the frame a cut there opens on. They are read from the chunks with FFmpeg as they come
+into view, a tenth of a second or so each, and kept while the clip stays selected. **Play selected
+piece** writes that piece out the same way a run would (the same chunks, the same copy, the same
+hash check) to a temporary folder and opens it in your default player. The folder is emptied when
+the app closes.
+
+### Saving a piece as a new clip
+
+**Save as new clip** under the timeline turns the selected piece into a clip of its own, in the
+same folder and the same layout Steam uses, so Steam lists it beside the others and this app picks
+it up like any clip you saved in Steam. It is what Steam itself does when you trim: the chunks the
+piece covers are copied byte for byte, renumbered from 1, and only `clip.pb` and `session.mpd` are
+rewritten with the new start and length. Nothing is encoded or muxed, and the original clip is only
+read. The new clip is named the way Steam names clips, for the moment you press the button: the
+folder `clip_730_<UTC time>`, the clip "Counter-Strike 2 - <local date and time>".
+
+The folder is built under a hidden name and only takes its real name once every chunk has been
+read back and matched against the original and the new `clip.pb` reads back as intended, so Steam
+can stay open: it never sees a half-written clip. Whether Steam shows the new clip straight away or
+only after a restart has not been tried yet.
+
+### Deleting processed clips
+
+**More → Delete processed clips...** lists the Steam clips this app has already turned into files
+and moves the ones you choose to the Recycle Bin. Nothing is deleted outright; where there is no
+Recycle Bin (anything but Windows) the button is off.
+
+- **Kept whole**: the file holds all of the clip. Ticked to start with.
+- **Cut down**: the file holds only part of it - a kill reel, or pieces marked by hand - so
+  deleting the clip loses the rest of the footage. Never ticked unless you tick it.
+- **Kept**: cannot be deleted from here, with the reason: the file has moved or gone, the clip
+  folder has changed since it was processed, or it was processed before fingerprints were kept.
+
+When a clip is processed, the video stream of the file it became is hashed and the hash kept in
+the processed log beside the clip folder's size. Before a clip is moved to the bin its file is
+hashed again, and only the same hash lets it go, so a replaced, re-encoded or damaged file keeps
+its clip. Clips processed before this existed have no hash: one remuxed whole on its own is
+checked the long way, by comparing the file with the clip's own video; a reel or a joined file
+cannot be checked, and stays until it is processed again. Files that older versions moved into
+`uploaded` after an upload are found there.
 
 ### Naming
 
@@ -341,7 +424,7 @@ across a 30x range of encode times**. Hence one software default (`libx265 -pres
 same format and differ only in speed).
 
 **The file kept on disk is still the lossless one.** The scaled copy is written to a scratch folder,
-uploaded, and deleted; only the verbatim remux is filed into `uploaded/`. That is enforced in code
+uploaded, and deleted; only the verbatim remux is kept as the output. That is enforced in code
 by keeping the upload path, the archive path and the temporary as three separate values, and it is
 covered by a test that reads the bytes back off disk.
 
@@ -392,15 +475,18 @@ Upscaling applies to Steam clips uploaded through the GUI — single clips, comp
 highlights reels alike. The CLI's exported-file path uploads verbatim.
 
 OAuth setup is in [docs/YOUTUBE_SETUP.md](docs/YOUTUBE_SETUP.md). Credentials, tokens and
-settings live in `%APPDATA%\SteamClipRemuxer`.
+settings live in `%APPDATA%\SteamRecordingCompanion`. The app was called Steam Clip Remuxer
+before; the first time it runs under the new name it copies everything from
+`%APPDATA%\SteamClipRemuxer` across - settings, the processed log, names, edits and the YouTube
+sign-in - and leaves the old folder where it was.
 
 ## Layout
 
 ```
-src/SteamClipRemuxer.Core/    net10.0, no UI reference - the whole pipeline
-src/SteamClipRemuxer.Cli/     sclip
-src/SteamClipRemuxer.Gui/     Avalonia window
-tests/                       Core: 500 tests; GUI: 18 headless tests. No ffmpeg or GPU needed
+src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
+src/SteamRecordingCompanion.Cli/     sclip
+src/SteamRecordingCompanion.Gui/     Avalonia window
+tests/                       Core: 577 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf
@@ -422,8 +508,8 @@ Encoder policy, and the defects this rewrite exists to remove, are documented in
 ## Building
 
 ```
-dotnet test tests/SteamClipRemuxer.Core.Tests    # runs anywhere
-dotnet test tests/SteamClipRemuxer.Gui.Tests     # headless, runs anywhere
-SCREENSHOT_DIR=shots dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
-dotnet build SteamClipRemuxer.sln
+dotnet test tests/SteamRecordingCompanion.Core.Tests    # runs anywhere
+dotnet test tests/SteamRecordingCompanion.Gui.Tests     # headless, runs anywhere
+SCREENSHOT_DIR=shots dotnet test tests/SteamRecordingCompanion.Gui.Tests --filter Screenshots
+dotnet build SteamRecordingCompanion.sln
 ```

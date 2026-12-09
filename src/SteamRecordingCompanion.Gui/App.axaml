@@ -1,0 +1,297 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SteamRecordingCompanion.Gui.App"
+             RequestedThemeVariant="Default">
+  <!--
+    The look in one place. Colours come from the logo: its navy tile for the dark ground and its
+    blue, as a flat solid colour, for the one button that starts work. No gradients anywhere. RequestedThemeVariant
+    Default follows Windows' own light or dark setting.
+  -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Ground" Color="#0F1C2C" />
+          <SolidColorBrush x:Key="Panel" Color="#16263B" />
+          <SolidColorBrush x:Key="Raise" Color="#1D3149" />
+          <SolidColorBrush x:Key="Line" Color="#28405E" />
+          <SolidColorBrush x:Key="Ink" Color="#EEF3F9" />
+          <SolidColorBrush x:Key="Mute" Color="#8FA3BD" />
+          <SolidColorBrush x:Key="RowSelected" Color="#1B3150" />
+          <SolidColorBrush x:Key="RowHover" Color="#172A42" />
+          <SolidColorBrush x:Key="Track" Color="#0B1522" />
+          <SolidColorBrush x:Key="PillNew" Color="#7CC0F0" />
+          <SolidColorBrush x:Key="PillDone" Color="#B5C3D6" />
+          <SolidColorBrush x:Key="PillReel" Color="#FF8C75" />
+          <SolidColorBrush x:Key="PillUp" Color="#6FD69C" />
+          <SolidColorBrush x:Key="PillWait" Color="#C9A6EA" />
+          <SolidColorBrush x:Key="PillWarn" Color="#F0C45C" />
+          <SolidColorBrush x:Key="Example" Color="#7CC0F0" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Ground" Color="#F4F6F9" />
+          <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Raise" Color="#E6ECF3" />
+          <SolidColorBrush x:Key="Line" Color="#D5DDE7" />
+          <SolidColorBrush x:Key="Ink" Color="#111823" />
+          <SolidColorBrush x:Key="Mute" Color="#566273" />
+          <SolidColorBrush x:Key="RowSelected" Color="#DCEAF7" />
+          <SolidColorBrush x:Key="RowHover" Color="#EDF2F8" />
+          <SolidColorBrush x:Key="Track" Color="#E9EEF4" />
+          <SolidColorBrush x:Key="PillNew" Color="#1667A3" />
+          <SolidColorBrush x:Key="PillDone" Color="#4A5668" />
+          <SolidColorBrush x:Key="PillReel" Color="#B8321D" />
+          <SolidColorBrush x:Key="PillUp" Color="#1D7A45" />
+          <SolidColorBrush x:Key="PillWait" Color="#6B3F94" />
+          <SolidColorBrush x:Key="PillWarn" Color="#8A5D00" />
+          <SolidColorBrush x:Key="Example" Color="#1667A3" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- One solid blue for the action, deep enough that white text on it stays legible. -->
+      <SolidColorBrush x:Key="Action" Color="#1F7CC0" />
+      <SolidColorBrush x:Key="ActionHover" Color="#2A8AD0" />
+      <SolidColorBrush x:Key="ActionPressed" Color="#186BA8" />
+      <SolidColorBrush x:Key="Accent" Color="#2F8FD1" />
+      <SolidColorBrush x:Key="Kill" Color="#FF6B52" />
+      <SolidColorBrush x:Key="PillTint" Color="#808FA3BD" Opacity="0.18" />
+      <FontFamily x:Key="Mono">Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace</FontFamily>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#2F8FD1" RegionColor="#0F1C2C"
+                               AltHigh="#0F1C2C" BaseHigh="#EEF3F9" ChromeMediumLow="#16263B"
+                               ChromeLow="#16263B" ChromeMedium="#1D3149" ChromeHigh="#28405E"
+                               ChromeAltLow="#EEF3F9" />
+        <ColorPaletteResources x:Key="Light" Accent="#1F7CC0" RegionColor="#F4F6F9" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource Ground}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="TextBlock.mute, SelectableTextBlock.mute">
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.key">
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Border.bar">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <!-- A segmented switch: a row of radio buttons sharing one rounded track. -->
+    <Style Selector="Border.seg">
+      <Setter Property="Background" Value="{DynamicResource Ground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="2" />
+    </Style>
+    <Style Selector="RadioButton.seg">
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Padding" Value="11,5" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="face" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              Foreground="{TemplateBinding Foreground}"
+                              HorizontalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.seg:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="RadioButton.seg:checked /template/ Border#face">
+      <Setter Property="Background" Value="{DynamicResource Raise}" />
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #3A5679" />
+    </Style>
+    <!-- The small switch on each clip row: Whole | Highlights, the reel half filled when on. -->
+    <Style Selector="Border.seg.small">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="1" />
+    </Style>
+    <Style Selector="RadioButton.seg.small">
+      <Setter Property="Padding" Value="9,2" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="RadioButton.seg.small /template/ Border#face">
+      <Setter Property="CornerRadius" Value="999" />
+    </Style>
+    <Style Selector="RadioButton.seg.reel:checked">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="RadioButton.seg.reel:checked /template/ Border#face">
+      <Setter Property="Background" Value="{StaticResource Action}" />
+      <Setter Property="BoxShadow" Value="0 0 0 0 Transparent" />
+    </Style>
+    <Style Selector="RadioButton.seg:disabled">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- Filter chips: one of them on at a time, each saying how many clips it holds. -->
+    <Style Selector="RadioButton.chip">
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="face" Background="Transparent" BorderBrush="{DynamicResource Line}"
+                  BorderThickness="1" CornerRadius="999" Padding="10,4">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              Foreground="{TemplateBinding Foreground}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.chip:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="RadioButton.chip:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="RadioButton.chip:checked /template/ Border#face">
+      <Setter Property="Background" Value="{DynamicResource Raise}" />
+      <Setter Property="BorderBrush" Value="#3A5679" />
+    </Style>
+
+    <!-- Quiet buttons: outlined, for everything that is not the one action. -->
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Raise}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Path.glyph">
+      <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+      <Setter Property="StrokeThickness" Value="1.6" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stretch" Value="Uniform" />
+    </Style>
+
+    <!-- The one button that starts work: solid, flat, no gradient. -->
+    <Style Selector="Button.go">
+      <Setter Property="Background" Value="{StaticResource Action}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="18,9" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.go:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ActionHover}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.go:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource ActionPressed}" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.go:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Raise}" />
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    </Style>
+    <Style Selector="Button.go.stop">
+      <Setter Property="Background" Value="#C2412B" />
+    </Style>
+    <Style Selector="Button.go.stop:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#D24A33" />
+    </Style>
+
+    <!-- Status pills on the clip rows. -->
+    <Style Selector="Border.pill">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="Background" Value="{StaticResource PillTint}" />
+    </Style>
+    <Style Selector="Border.pill > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <Style Selector="ListBox.clips">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.clips > ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="ListBox.clips > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RowHover}" />
+    </Style>
+    <Style Selector="ListBox.clips > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RowSelected}" />
+    </Style>
+
+    <!-- Settings sidebar. -->
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Foreground" Value="{DynamicResource Mute}" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="ListBox.nav > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Raise}" />
+    </Style>
+
+    <Style Selector="TextBox.template">
+      <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </Application.Styles>
+</Application>

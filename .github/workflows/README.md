@@ -21,14 +21,14 @@ wanted on every push; producing a self-contained executable is not. Packaging is
 the slow part of the run and leaves a ~105MB artifact behind, so ten
 work-in-progress commits once produced a gigabyte of artifacts nobody asked for.
 
-**`test` (ubuntu-latest)** restores and runs `tests/SteamClipRemuxer.Core.Tests`
-in Release. `SteamClipRemuxer.Core` targets `net8.0` rather than `net8.0-windows`
+**`test` (ubuntu-latest)** restores and runs `tests/SteamRecordingCompanion.Core.Tests`
+in Release. `SteamRecordingCompanion.Core` targets `net8.0` rather than `net8.0-windows`
 and has no UI dependency, so its tests run anywhere and finish in seconds. This
 job gates the Windows ones, which means a logic regression is reported without
 waiting on a Windows runner and a WinForms compile.
 
 The restore step names only the test project. MSBuild accepts one project per
-invocation, and the test project pulls `SteamClipRemuxer.Core` in through its
+invocation, and the test project pulls `SteamRecordingCompanion.Core` in through its
 `ProjectReference` anyway.
 
 **`build` (windows-latest)** builds the whole solution and re-runs the tests
@@ -41,8 +41,8 @@ single-file, ReadyToRun `win-x64` executables:
 
 | Project | Executable |
 |---|---|
-| `src/SteamClipRemuxer.Gui` | `SteamClipRemuxer-<version>-win-x64.exe` |
-| `src/SteamClipRemuxer.Cli` | `sclip-<version>-win-x64.exe` |
+| `src/SteamRecordingCompanion.Gui` | `SteamRecordingCompanion-<version>-win-x64.exe` |
+| `src/SteamRecordingCompanion.Cli` | `sclip-<version>-win-x64.exe` |
 
 It runs only when a binary is actually wanted:
 
@@ -78,7 +78,7 @@ on a release and on a manual trigger produce something, so those always finish.
 
 ### Getting the executables
 
-From a run: **Actions** → the run → **Artifacts** → `SteamClipRemuxer-<version>`.
+From a run: **Actions** → the run → **Artifacts** → `SteamRecordingCompanion-<version>`.
 
 From a release: publishing a release uploads both executables to it as assets,
 using the runner's own `gh` and the automatic `GITHUB_TOKEN`.

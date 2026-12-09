@@ -1,0 +1,2335 @@
+{
+	"daterecorded": "1796672886",
+	"starttime": "0",
+	"entries": [
+		{
+			"id": "405",
+			"time": "22755",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "406",
+			"time": "28933",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "407",
+			"time": "72061",
+			"type": "gamemode",
+			"mode": 4
+		}
+,
+		{
+			"id": "408",
+			"time": "72444",
+			"type": "event",
+			"title": "You killed yourself",
+			"description": "",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "409",
+			"time": "74258",
+			"type": "gamemode",
+			"mode": 1
+		}
+,
+		{
+			"id": "410",
+			"time": "78497",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "411",
+			"time": "85554",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "412",
+			"time": "93431",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "413",
+			"time": "123979",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "414",
+			"time": "144339",
+			"type": "event",
+			"title": "You killed Bot10",
+			"description": "with the M4A4",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "415",
+			"time": "172402",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "416",
+			"time": "168059",
+			"type": "event",
+			"title": "Double kill",
+			"description": "You killed Bot11 and Bot12 with the M4A4",
+			"icon": "cs2_double_kill",
+			"priority": 1000,
+			"duration": "4640",
+			"possible_clip": 3
+		}
+,
+		{
+			"id": "417",
+			"time": "199998",
+			"type": "event",
+			"title": "You killed Bot10",
+			"description": "with the M4A4",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "418",
+			"time": "207654",
+			"type": "event",
+			"title": "You were killed by Bot13",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "421",
+			"time": "218342",
+			"type": "phase",
+			"duration": "65671",
+			"tags": [
+				{
+					"name": "Competitive",
+					"icon": "cs2_logo",
+					"group": "Mode",
+					"priority": 500
+				}
+,
+				{
+					"name": "Inferno",
+					"icon": "map_icon_de_inferno",
+					"group": "Map",
+					"priority": 500
+				}
+
+			]
+
+		}
+,
+		{
+			"id": "419",
+			"time": "223334",
+			"type": "event",
+			"title": "Start of round 1",
+			"description": "Inferno",
+			"icon": "cs2_1",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "420",
+			"time": "218334",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "422",
+			"time": "218342",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "423",
+			"time": "255125",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the Knife",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "428",
+			"time": "284013",
+			"type": "phase",
+			"duration": "2363024",
+			"tags": [
+				{
+					"name": "Competitive",
+					"icon": "cs2_logo",
+					"group": "Mode",
+					"priority": 500
+				}
+,
+				{
+					"name": "Inferno",
+					"icon": "map_icon_de_inferno",
+					"group": "Map",
+					"priority": 500
+				}
+
+			]
+
+		}
+,
+		{
+			"id": "424",
+			"time": "287748",
+			"type": "event",
+			"title": "Start of round 1",
+			"description": "Inferno",
+			"icon": "cs2_1",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "425",
+			"time": "282748",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "426",
+			"time": "289004",
+			"type": "event",
+			"title": "Start of round 1",
+			"description": "Inferno",
+			"icon": "cs2_1",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "427",
+			"time": "284004",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "429",
+			"time": "284013",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "430",
+			"time": "330078",
+			"type": "event",
+			"title": "You were killed by Bot11",
+			"description": "with the Glock-18",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "431",
+			"time": "372367",
+			"type": "event",
+			"title": "Start of round 2",
+			"description": "Inferno",
+			"icon": "cs2_2",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "432",
+			"time": "367367",
+			"type": "state_description",
+			"title": "Round 2"
+		}
+,
+		{
+			"id": "433",
+			"time": "400390",
+			"type": "event",
+			"title": "You were killed by Bot12",
+			"description": "with the Glock-18",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "434",
+			"time": "448508",
+			"type": "event",
+			"title": "Start of round 3",
+			"description": "Inferno",
+			"icon": "cs2_3",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "435",
+			"time": "443508",
+			"type": "state_description",
+			"title": "Round 3"
+		}
+,
+		{
+			"id": "436",
+			"time": "519910",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot14 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "437",
+			"time": "560913",
+			"type": "event",
+			"title": "The bomb exploded",
+			"description": "",
+			"icon": "cs2_bomb_exploded",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "438",
+			"time": "573014",
+			"type": "event",
+			"title": "Start of round 4",
+			"description": "Inferno",
+			"icon": "cs2_4",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "439",
+			"time": "568014",
+			"type": "state_description",
+			"title": "Round 4"
+		}
+,
+		{
+			"id": "440",
+			"time": "670053",
+			"type": "event",
+			"title": "You killed Bot12",
+			"description": "with the M4A1-S",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "441",
+			"time": "685578",
+			"type": "event",
+			"title": "Start of round 5",
+			"description": "Inferno",
+			"icon": "cs2_5",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "442",
+			"time": "680578",
+			"type": "state_description",
+			"title": "Round 5"
+		}
+,
+		{
+			"id": "443",
+			"time": "734760",
+			"type": "event",
+			"title": "You killed Bot11",
+			"description": "with the AWP",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "444",
+			"time": "794510",
+			"type": "event",
+			"title": "You killed Bot14",
+			"description": "with the AWP",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "445",
+			"time": "809285",
+			"type": "event",
+			"title": "Start of round 6",
+			"description": "Inferno",
+			"icon": "cs2_6",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "446",
+			"time": "804285",
+			"type": "state_description",
+			"title": "Round 6"
+		}
+,
+		{
+			"id": "447",
+			"time": "860668",
+			"type": "event",
+			"title": "You were killed by Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "448",
+			"time": "894193",
+			"type": "event",
+			"title": "Start of round 7",
+			"description": "Inferno",
+			"icon": "cs2_7",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "449",
+			"time": "889193",
+			"type": "state_description",
+			"title": "Round 7"
+		}
+,
+		{
+			"id": "450",
+			"time": "926906",
+			"type": "event",
+			"title": "You killed Bot13",
+			"description": "with the High Explosive Grenade",
+			"icon": "cs2_grenade_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "451",
+			"time": "987592",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot14 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "452",
+			"time": "995501",
+			"type": "event",
+			"title": "You were killed by Bot12",
+			"description": "with the AWP",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "453",
+			"time": "1007602",
+			"type": "event",
+			"title": "Start of round 8",
+			"description": "Inferno",
+			"icon": "cs2_8",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "454",
+			"time": "1002602",
+			"type": "state_description",
+			"title": "Round 8"
+		}
+,
+		{
+			"id": "455",
+			"time": "1035972",
+			"type": "event",
+			"title": "You were killed by Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "456",
+			"time": "1057276",
+			"type": "event",
+			"title": "Start of round 9",
+			"description": "Inferno",
+			"icon": "cs2_9",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "457",
+			"time": "1052276",
+			"type": "state_description",
+			"title": "Round 9"
+		}
+,
+		{
+			"id": "458",
+			"time": "1094351",
+			"type": "event",
+			"title": "You were killed by Bot13",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "459",
+			"time": "1114490",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot10 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "460",
+			"time": "1120813",
+			"type": "event",
+			"title": "Start of round 10",
+			"description": "Inferno",
+			"icon": "cs2_10",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "461",
+			"time": "1115813",
+			"type": "state_description",
+			"title": "Round 10"
+		}
+,
+		{
+			"id": "462",
+			"time": "1155259",
+			"type": "event",
+			"title": "You were killed by Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "463",
+			"time": "1189634",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot14 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "464",
+			"time": "1219520",
+			"type": "event",
+			"title": "Start of round 11",
+			"description": "Inferno",
+			"icon": "cs2_11",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "465",
+			"time": "1214520",
+			"type": "state_description",
+			"title": "Round 11"
+		}
+,
+		{
+			"id": "466",
+			"time": "1361509",
+			"type": "event",
+			"title": "Start of round 12",
+			"description": "Inferno",
+			"icon": "cs2_12",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "467",
+			"time": "1356509",
+			"type": "state_description",
+			"title": "Round 12"
+		}
+,
+		{
+			"id": "468",
+			"time": "1431208",
+			"type": "event",
+			"title": "You killed Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "469",
+			"time": "1474281",
+			"type": "event",
+			"title": "Start of round 13",
+			"description": "Inferno",
+			"icon": "cs2_13",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "470",
+			"time": "1469281",
+			"type": "state_description",
+			"title": "Round 13"
+		}
+,
+		{
+			"id": "471",
+			"time": "1521684",
+			"type": "event",
+			"title": "You killed Bot11",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "472",
+			"time": "1547229",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot15 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "473",
+			"time": "1582412",
+			"type": "event",
+			"title": "Start of round 14",
+			"description": "Inferno",
+			"icon": "cs2_14",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "474",
+			"time": "1577412",
+			"type": "state_description",
+			"title": "Round 14"
+		}
+,
+		{
+			"id": "475",
+			"time": "1621876",
+			"type": "event",
+			"title": "You killed Bot13",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "476",
+			"time": "1637798",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "You planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 500,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "477",
+			"time": "1670012",
+			"type": "event",
+			"title": "Start of round 15",
+			"description": "Inferno",
+			"icon": "cs2_15",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "478",
+			"time": "1665012",
+			"type": "state_description",
+			"title": "Round 15"
+		}
+,
+		{
+			"id": "479",
+			"time": "1712991",
+			"type": "event",
+			"title": "You were killed by Bot14",
+			"description": "with the M4A1-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "480",
+			"time": "1725092",
+			"type": "event",
+			"title": "Start of round 16",
+			"description": "Inferno",
+			"icon": "cs2_16",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "481",
+			"time": "1720092",
+			"type": "state_description",
+			"title": "Round 16"
+		}
+,
+		{
+			"id": "482",
+			"time": "1791821",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the M4A1-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "483",
+			"time": "1803926",
+			"type": "event",
+			"title": "Start of round 17",
+			"description": "Inferno",
+			"icon": "cs2_17",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "484",
+			"time": "1798926",
+			"type": "state_description",
+			"title": "Round 17"
+		}
+,
+		{
+			"id": "485",
+			"time": "1836160",
+			"type": "event",
+			"title": "You were killed by Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "486",
+			"time": "1926779",
+			"type": "event",
+			"title": "Start of round 18",
+			"description": "Inferno",
+			"icon": "cs2_18",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "487",
+			"time": "1921779",
+			"type": "state_description",
+			"title": "Round 18"
+		}
+,
+		{
+			"id": "488",
+			"time": "1961598",
+			"type": "event",
+			"title": "You were killed by Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "489",
+			"time": "1960646",
+			"type": "event",
+			"title": "You killed Bot13",
+			"description": "with the Tec-9",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "490",
+			"time": "1979171",
+			"type": "event",
+			"title": "Start of round 19",
+			"description": "Inferno",
+			"icon": "cs2_19",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "491",
+			"time": "1974171",
+			"type": "state_description",
+			"title": "Round 19"
+		}
+,
+		{
+			"id": "492",
+			"time": "2040963",
+			"type": "event",
+			"title": "You were killed by Bot10",
+			"description": "with the USP-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "493",
+			"time": "2079181",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot16 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "494",
+			"time": "2088777",
+			"type": "event",
+			"title": "Bomb defused",
+			"description": "Bot13 defused the bomb",
+			"icon": "cs2_bomb_defused",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "495",
+			"time": "2100879",
+			"type": "event",
+			"title": "Start of round 20",
+			"description": "Inferno",
+			"icon": "cs2_20",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "496",
+			"time": "2095879",
+			"type": "state_description",
+			"title": "Round 20"
+		}
+,
+		{
+			"id": "497",
+			"time": "2136532",
+			"type": "event",
+			"title": "You were killed by Bot12",
+			"description": "with the AWP",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "498",
+			"time": "2231667",
+			"type": "event",
+			"title": "Start of round 21",
+			"description": "Inferno",
+			"icon": "cs2_21",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "499",
+			"time": "2226667",
+			"type": "state_description",
+			"title": "Round 21"
+		}
+,
+		{
+			"id": "500",
+			"time": "2321239",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "You planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 500,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "501",
+			"time": "2340257",
+			"type": "event",
+			"title": "You killed Bot11",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "502",
+			"time": "2362501",
+			"type": "event",
+			"title": "Start of round 22",
+			"description": "Inferno",
+			"icon": "cs2_22",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "503",
+			"time": "2357502",
+			"type": "state_description",
+			"title": "Round 22"
+		}
+,
+		{
+			"id": "504",
+			"time": "2447840",
+			"type": "event",
+			"title": "You killed Bot14",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "505",
+			"time": "2454713",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot15 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "506",
+			"time": "2471403",
+			"type": "event",
+			"title": "You killed Bot12",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "507",
+			"time": "2495716",
+			"type": "event",
+			"title": "The bomb exploded",
+			"description": "",
+			"icon": "cs2_bomb_exploded",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "508",
+			"time": "2507820",
+			"type": "event",
+			"title": "Start of round 23",
+			"description": "Inferno",
+			"icon": "cs2_23",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "509",
+			"time": "2502820",
+			"type": "state_description",
+			"title": "Round 23"
+		}
+,
+		{
+			"id": "510",
+			"time": "2592096",
+			"type": "event",
+			"title": "You were killed by Bot12",
+			"description": "with the AWP",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "511",
+			"time": "2629782",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot16 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "512",
+			"time": "2646207",
+			"type": "event",
+			"title": "Bomb defused",
+			"description": "Bot13 defused the bomb",
+			"icon": "cs2_bomb_defused",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "513",
+			"time": "2647037",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "514",
+			"time": "3016535",
+			"type": "gamemode",
+			"mode": 4
+		}
+,
+		{
+			"id": "515",
+			"time": "3019881",
+			"type": "gamemode",
+			"mode": 1
+		}
+,
+		{
+			"id": "516",
+			"time": "3044221",
+			"type": "event",
+			"title": "You killed Bot2",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "517",
+			"time": "3065769",
+			"type": "event",
+			"title": "You killed Bot1",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "518",
+			"time": "3078630",
+			"type": "event",
+			"title": "Multi kill",
+			"description": "You killed Bot1, Bot2, Bot4, Bot1, Bot2, and Bot9",
+			"icon": "cs2_multi_kill",
+			"priority": 1000,
+			"duration": "11656",
+			"possible_clip": 3
+		}
+,
+		{
+			"id": "519",
+			"time": "3091206",
+			"type": "event",
+			"title": "You killed Bot4",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "522",
+			"time": "3098931",
+			"type": "phase",
+			"duration": "270408",
+			"tags": [
+				{
+					"name": "Competitive",
+					"icon": "cs2_logo",
+					"group": "Mode",
+					"priority": 500
+				}
+,
+				{
+					"name": "Mirage",
+					"icon": "map_icon_de_mirage",
+					"group": "Map",
+					"priority": 500
+				}
+
+			]
+
+		}
+,
+		{
+			"id": "520",
+			"time": "3103922",
+			"type": "event",
+			"title": "Start of round 1",
+			"description": "Mirage",
+			"icon": "cs2_1",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "521",
+			"time": "3098922",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "523",
+			"time": "3098931",
+			"type": "state_description",
+			"title": "Round 1"
+		}
+,
+		{
+			"id": "524",
+			"time": "3179916",
+			"type": "event",
+			"title": "You killed Bot6",
+			"description": "with the Glock-18",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "525",
+			"time": "3191972",
+			"type": "event",
+			"title": "Start of round 2",
+			"description": "Mirage",
+			"icon": "cs2_2",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "526",
+			"time": "3186972",
+			"type": "state_description",
+			"title": "Round 2"
+		}
+,
+		{
+			"id": "527",
+			"time": "3225088",
+			"type": "event",
+			"title": "You killed Bot1",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "528",
+			"time": "3235228",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot7 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "529",
+			"time": "3247854",
+			"type": "event",
+			"title": "You killed Bot5",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "530",
+			"time": "3279329",
+			"type": "event",
+			"title": "Start of round 3",
+			"description": "Mirage",
+			"icon": "cs2_3",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "531",
+			"time": "3274329",
+			"type": "state_description",
+			"title": "Round 3"
+		}
+,
+		{
+			"id": "532",
+			"time": "3311743",
+			"type": "event",
+			"title": "You were killed by Bot4",
+			"description": "with the M4A1-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "533",
+			"time": "3364018",
+			"type": "event",
+			"title": "Start of round 4",
+			"description": "Mirage",
+			"icon": "cs2_4",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "534",
+			"time": "3359018",
+			"type": "state_description",
+			"title": "Round 4"
+		}
+,
+		{
+			"id": "535",
+			"time": "3369339",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "536",
+			"time": "3369497",
+			"type": "gamemode",
+			"mode": 1
+		}
+,
+		{
+			"id": "537",
+			"time": "3370271",
+			"type": "gamemode",
+			"mode": 3
+		}
+,
+		{
+			"id": "538",
+			"time": "3375701",
+			"type": "gamemode",
+			"mode": 4
+		}
+,
+		{
+			"id": "539",
+			"time": "3379001",
+			"type": "gamemode",
+			"mode": 1
+		}
+,
+		{
+			"id": "540",
+			"time": "3385100",
+			"type": "event",
+			"title": "Start of round 4",
+			"description": "Mirage",
+			"icon": "cs2_4",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "541",
+			"time": "3380100",
+			"type": "state_description",
+			"title": "Round 4"
+		}
+,
+		{
+			"id": "542",
+			"time": "3470024",
+			"type": "event",
+			"title": "You were killed by Bot1",
+			"description": "with the M4A1-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "543",
+			"time": "3526106",
+			"type": "event",
+			"title": "Start of round 5",
+			"description": "Mirage",
+			"icon": "cs2_5",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "544",
+			"time": "3521106",
+			"type": "state_description",
+			"title": "Round 5"
+		}
+,
+		{
+			"id": "545",
+			"time": "3601290",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot7 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "546",
+			"time": "3611885",
+			"type": "event",
+			"title": "Start of round 6",
+			"description": "Mirage",
+			"icon": "cs2_6",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "547",
+			"time": "3606885",
+			"type": "state_description",
+			"title": "Round 6"
+		}
+,
+		{
+			"id": "548",
+			"time": "3707115",
+			"type": "event",
+			"title": "You killed Bot6",
+			"description": "with the M4A1-S",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "549",
+			"time": "3718817",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot8 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "550",
+			"time": "3740075",
+			"type": "event",
+			"title": "Start of round 7",
+			"description": "Mirage",
+			"icon": "cs2_7",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "551",
+			"time": "3735075",
+			"type": "state_description",
+			"title": "Round 7"
+		}
+,
+		{
+			"id": "552",
+			"time": "3782898",
+			"type": "event",
+			"title": "You were killed by Bot5",
+			"description": "with the M4A4",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "553",
+			"time": "3784601",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot3 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "554",
+			"time": "3825620",
+			"type": "event",
+			"title": "The bomb exploded",
+			"description": "",
+			"icon": "cs2_bomb_exploded",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "555",
+			"time": "3837644",
+			"type": "event",
+			"title": "Start of round 8",
+			"description": "Mirage",
+			"icon": "cs2_8",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "556",
+			"time": "3832644",
+			"type": "state_description",
+			"title": "Round 8"
+		}
+,
+		{
+			"id": "557",
+			"time": "3881377",
+			"type": "event",
+			"title": "You killed Bot6",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "558",
+			"time": "3892578",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot8 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "559",
+			"time": "3897955",
+			"type": "event",
+			"title": "You were killed by Bot2",
+			"description": "with the M4A1-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "560",
+			"time": "3933597",
+			"type": "event",
+			"title": "The bomb exploded",
+			"description": "",
+			"icon": "cs2_bomb_exploded",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "561",
+			"time": "3945639",
+			"type": "event",
+			"title": "Start of round 9",
+			"description": "Mirage",
+			"icon": "cs2_9",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "562",
+			"time": "3940639",
+			"type": "state_description",
+			"title": "Round 9"
+		}
+,
+		{
+			"id": "563",
+			"time": "4014854",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot3 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "564",
+			"time": "4017072",
+			"type": "event",
+			"title": "You were killed by Bot5",
+			"description": "with the M4A4",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "565",
+			"time": "4034339",
+			"type": "event",
+			"title": "Start of round 10",
+			"description": "Mirage",
+			"icon": "cs2_10",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "566",
+			"time": "4029339",
+			"type": "state_description",
+			"title": "Round 10"
+		}
+,
+		{
+			"id": "567",
+			"time": "4061305",
+			"type": "event",
+			"title": "You killed Bot4",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "568",
+			"time": "4068742",
+			"type": "event",
+			"title": "You killed Bot6",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "569",
+			"time": "4077290",
+			"type": "event",
+			"title": "You killed Bot2",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "570",
+			"time": "4104712",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "You planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 500,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "571",
+			"time": "4115399",
+			"type": "event",
+			"title": "Start of round 11",
+			"description": "Mirage",
+			"icon": "cs2_11",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "572",
+			"time": "4110399",
+			"type": "state_description",
+			"title": "Round 11"
+		}
+,
+		{
+			"id": "573",
+			"time": "4146505",
+			"type": "event",
+			"title": "You were killed by Bot2",
+			"description": "with the High Explosive Grenade",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "574",
+			"time": "4145489",
+			"type": "event",
+			"title": "You killed Bot1",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "575",
+			"time": "4160332",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot3 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "576",
+			"time": "4198590",
+			"type": "event",
+			"title": "Start of round 12",
+			"description": "Mirage",
+			"icon": "cs2_12",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "577",
+			"time": "4193590",
+			"type": "state_description",
+			"title": "Round 12"
+		}
+,
+		{
+			"id": "578",
+			"time": "4313121",
+			"type": "event",
+			"title": "You were killed by Bot4",
+			"description": "with the M4A1-S",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "579",
+			"time": "4310078",
+			"type": "event",
+			"title": "You killed Bot5",
+			"description": "with the AK-47",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "580",
+			"time": "4326630",
+			"type": "event",
+			"title": "Start of round 13",
+			"description": "Mirage",
+			"icon": "cs2_13",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "581",
+			"time": "4321630",
+			"type": "state_description",
+			"title": "Round 13"
+		}
+,
+		{
+			"id": "582",
+			"time": "4385201",
+			"type": "event",
+			"title": "You were killed by Bot5",
+			"description": "with the Glock-18",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "583",
+			"time": "4415188",
+			"type": "event",
+			"title": "Start of round 14",
+			"description": "Mirage",
+			"icon": "cs2_14",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "584",
+			"time": "4410188",
+			"type": "state_description",
+			"title": "Round 14"
+		}
+,
+		{
+			"id": "585",
+			"time": "4438588",
+			"type": "event",
+			"title": "You were killed by Bot1",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "586",
+			"time": "4469700",
+			"type": "event",
+			"title": "Start of round 15",
+			"description": "Mirage",
+			"icon": "cs2_15",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "587",
+			"time": "4464700",
+			"type": "state_description",
+			"title": "Round 15"
+		}
+,
+		{
+			"id": "588",
+			"time": "4527541",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot2 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "589",
+			"time": "4530587",
+			"type": "event",
+			"title": "You were killed by Bot1",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "590",
+			"time": "4552932",
+			"type": "event",
+			"title": "Start of round 16",
+			"description": "Mirage",
+			"icon": "cs2_16",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "591",
+			"time": "4547932",
+			"type": "state_description",
+			"title": "Round 16"
+		}
+,
+		{
+			"id": "592",
+			"time": "4580725",
+			"type": "event",
+			"title": "You killed Bot5",
+			"description": "with the Five-SeveN",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "593",
+			"time": "4614709",
+			"type": "event",
+			"title": "You killed Bot2",
+			"description": "with the Five-SeveN",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "594",
+			"time": "4642785",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot1 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "595",
+			"time": "4671758",
+			"type": "event",
+			"title": "You were killed by Bot6",
+			"description": "with fire",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "596",
+			"time": "4668302",
+			"type": "event",
+			"title": "You killed Bot1",
+			"description": "with the Five-SeveN",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "597",
+			"time": "4683759",
+			"type": "event",
+			"title": "Start of round 17",
+			"description": "Mirage",
+			"icon": "cs2_17",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "598",
+			"time": "4678760",
+			"type": "state_description",
+			"title": "Round 17"
+		}
+,
+		{
+			"id": "599",
+			"time": "4751568",
+			"type": "event",
+			"title": "You were killed by Bot2",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "600",
+			"time": "4767613",
+			"type": "event",
+			"title": "Start of round 18",
+			"description": "Mirage",
+			"icon": "cs2_18",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "601",
+			"time": "4762613",
+			"type": "state_description",
+			"title": "Round 18"
+		}
+,
+		{
+			"id": "602",
+			"time": "4846280",
+			"type": "event",
+			"title": "You were killed by Bot4",
+			"description": "with the AK-47",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "603",
+			"time": "4853627",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot2 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "604",
+			"time": "4860193",
+			"type": "event",
+			"title": "Start of round 19",
+			"description": "Mirage",
+			"icon": "cs2_19",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "605",
+			"time": "4855193",
+			"type": "state_description",
+			"title": "Round 19"
+		}
+,
+		{
+			"id": "606",
+			"time": "4908001",
+			"type": "event",
+			"title": "You killed Bot6",
+			"description": "with the Five-SeveN",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "607",
+			"time": "4918969",
+			"type": "event",
+			"title": "You were killed by Bot5",
+			"description": "with the AWP",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "608",
+			"time": "4934609",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot4 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "609",
+			"time": "4975600",
+			"type": "event",
+			"title": "The bomb exploded",
+			"description": "",
+			"icon": "cs2_bomb_exploded",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "610",
+			"time": "4982416",
+			"type": "event",
+			"title": "Start of round 20",
+			"description": "Mirage",
+			"icon": "cs2_20",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "611",
+			"time": "4977416",
+			"type": "state_description",
+			"title": "Round 20"
+		}
+,
+		{
+			"id": "612",
+			"time": "5056453",
+			"type": "event",
+			"title": "Start of round 21",
+			"description": "Mirage",
+			"icon": "cs2_21",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "613",
+			"time": "5051454",
+			"type": "state_description",
+			"title": "Round 21"
+		}
+,
+		{
+			"id": "614",
+			"time": "5113854",
+			"type": "event",
+			"title": "You killed Bot4",
+			"description": "with the M4A1-S",
+			"icon": "cs2_gun_kill",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 2
+		}
+,
+		{
+			"id": "615",
+			"time": "5198454",
+			"type": "event",
+			"title": "Start of round 22",
+			"description": "Mirage",
+			"icon": "cs2_22",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "616",
+			"time": "5193454",
+			"type": "state_description",
+			"title": "Round 22"
+		}
+,
+		{
+			"id": "617",
+			"time": "5261834",
+			"type": "event",
+			"title": "Start of round 23",
+			"description": "Mirage",
+			"icon": "cs2_23",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "618",
+			"time": "5256834",
+			"type": "state_description",
+			"title": "Round 23"
+		}
+,
+		{
+			"id": "619",
+			"time": "5293953",
+			"type": "event",
+			"title": "You were killed by Bot1",
+			"description": "with the MAC-10",
+			"icon": "cs2_death",
+			"priority": 1000,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "620",
+			"time": "5299735",
+			"type": "event",
+			"title": "Bomb planted",
+			"description": "Bot4 planted the bomb",
+			"icon": "cs2_bomb_plant",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "621",
+			"time": "5326938",
+			"type": "event",
+			"title": "Bomb defused",
+			"description": "Bot7 defused the bomb",
+			"icon": "cs2_bomb_defused",
+			"priority": 100,
+			"duration": "0",
+			"possible_clip": 1
+		}
+,
+		{
+			"id": "622",
+			"time": "5361912",
+			"type": "gamemode",
+			"mode": 3
+		}
+
+	]
+,
+	"endtime": "5396293"
+}

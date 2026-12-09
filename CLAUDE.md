@@ -24,9 +24,9 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all five projects, 0 warnings expected
-dotnet test tests/SteamClipRemuxer.Core.Tests  # 500 tests
-dotnet test tests/SteamClipRemuxer.Gui.Tests   # 18 headless window tests
-SCREENSHOT_DIR=/some/dir dotnet test tests/SteamClipRemuxer.Gui.Tests --filter Screenshots
+dotnet test tests/SteamRecordingCompanion.Core.Tests  # 593 tests
+dotnet test tests/SteamRecordingCompanion.Gui.Tests   # 32 headless window tests
+SCREENSHOT_DIR=/some/dir dotnet test tests/SteamRecordingCompanion.Gui.Tests --filter Screenshots
 ```
 
 `TreatWarningsAsErrors` is on for Core. A warning is a build failure, not a suggestion.
@@ -60,6 +60,45 @@ This is the whole point of the tool, and almost every design decision follows fr
   three separate values precisely so they cannot be confused. `ArchivePath` is always the
   lossless file. `ArchiveInvariantTests` reads the bytes back off disk to prove it.
 
+## The buffer length is a setting, never a constant
+
+Steam's recording buffer is a setting in Steam (120 seconds by default), so it is a setting here:
+`AppSettings.MaxClipSeconds`, shown as *List clips shorter than* under Settings → Library. Every
+rule that depends on it - which clips are listed, `ClipCut.Classify` deciding trimmed, unedited or
+match, and so the starting mode and how a short clip is cut - takes the buffer as a parameter read
+from that setting. Write "the buffer length", not 120, and never hard-code it outside tests.
+
+## A real clip folder, and what it showed
+
+`tests/SteamRecordingCompanion.Core.Tests/Fixtures/clip_730_20261204_170544/` is a real clip trimmed in
+Steam to 52.839s: `clip.pb`, `session.mpd`, the timeline (other players renamed Bot1-Bot5) and the
+two init segments. No video; tests write one-byte stand-ins for the chunks. Measured on it:
+
+- Steam never cuts inside a chunk. It keeps every 3-second chunk the clip touches, renumbered from
+  1, and records the exact start and length beside them. Chunk 1 began 2.158s before the clip.
+- `session.mpd` `Period@start` is the clip start in the video clock: clip.pb start (229143 ms)
+  minus the video offset (25941 ms), exactly. `mediaPresentationDuration` is the clip length.
+- clip.pb holds the length twice: session block field 4 and, inside it, video block field 3.
+  Top-level field 2 is the start, field 4 the app id again. Top-level field 6 is the byte size of everything in the folder except clip.pb.
+  Field 7 is Steam's name in local time; the folder name is the save time in UTC.
+- Top-level field 3 is session epoch plus clip start, in whole seconds, on some clips and not on
+  others (trimmed clips mostly differ). Unexplained, so a new clip shifts it by however far the
+  start moved and leaves the relationship as it was.
+- The timeline in a clip is the whole session up to the moment of saving, not just the clip.
+- Steam's 3-second grid is offset by hundredths (chunk 1 at 201.044s), so locate chunks from
+  their `tfdt`, not from arithmetic.
+
+A second fixture, `clip_730_20261207_211904/`, is a 37-minute Mirage clip of a match left and
+rejoined in round 4. Steam closed the phase on leaving (it ends exactly on a `gamemode` 3) and
+opened none on return, so "inside a phase" is not "in the match": `SessionTimeline.MatchSpans`
+also counts rounds that start after a phase closed. Measured gamemode values: 1 playing, 3 menu,
+4 loading.
+
+`NewClip` and `ClipSaver` write a clip in this layout. `ProtobufMessage` edits clip.pb in place,
+so fields not understood survive; the tests rewrite every real clip.pb and session.mpd with their
+own values and require the same bytes back. Keep it that way: a writer that rebuilt the file from
+known fields would silently drop the rest.
+
 ## Verify before trusting, and before destroying
 
 Exit code 0 has never been evidence here.
@@ -76,9 +115,20 @@ Exit code 0 has never been evidence here.
 - When FFmpeg warns that a result may be incorrect, treat the result as unmeasurable. Parsing
   past such a warning is what made two working encoders look broken.
 
+- Deleting a Steam clip (`ClipCleanup`) needs proof that its output is still the file it was
+  checked against: the output's video stream md5 and the folder's `ContentBytes`, recorded at
+  processing time, are compared again just before each clip goes to the Recycle Bin. Only the
+  bin, never an outright delete. Steam clip outputs are no longer moved
+  on upload (the log is the record); if anything ever moves one, call
+  `ProcessedClipLog.MoveOutput`. `LocateOutput` finds files older versions moved into `uploaded`.
+
 ## Architecture
 
-`SteamClipRemuxer.Core` has **no UI reference and must never gain one** — the pipeline takes a
+The app was called Steam Clip Remuxer until December 2026. `AppPaths.Resolve` copies the old
+`%APPDATA%\SteamClipRemuxer` folder to the new one on first run; never drop that, or users lose
+their processed log and YouTube sign-in.
+
+`SteamRecordingCompanion.Core` has **no UI reference and must never gain one** — the pipeline takes a
 request object and reports through `IProgress<T>` and `IPipelineLog`. This is enforced by the
 project structure, and it is what makes the UI replaceable.
 

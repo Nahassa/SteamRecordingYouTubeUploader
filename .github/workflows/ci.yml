@@ -48,11 +48,11 @@ jobs:
       # MSBuild accepts one project per invocation, so naming both here fails
       # with MSB1008 rather than restoring the pair.
       - name: Restore
-        run: dotnet restore tests/SteamClipRemuxer.Core.Tests
+        run: dotnet restore tests/SteamRecordingCompanion.Core.Tests
 
       - name: Test
         run: >-
-          dotnet test tests/SteamClipRemuxer.Core.Tests
+          dotnet test tests/SteamRecordingCompanion.Core.Tests
           --configuration Release --no-restore
           --logger "console;verbosity=normal"
 
@@ -62,7 +62,7 @@ jobs:
         env:
           SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: >-
-          dotnet test tests/SteamClipRemuxer.Gui.Tests
+          dotnet test tests/SteamRecordingCompanion.Gui.Tests
           --configuration Release
           --logger "console;verbosity=normal"
 
@@ -87,16 +87,16 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore SteamClipRemuxer.sln
+        run: dotnet restore SteamRecordingCompanion.sln
 
       # The Avalonia GUI builds and is tested on Linux above, so this job is not the
       # only place it is checked. It is still worth building the whole solution on
       # the platform it ships for, ahead of packaging.
       - name: Build solution (includes the GUI)
-        run: dotnet build SteamClipRemuxer.sln --configuration Release --no-restore
+        run: dotnet build SteamRecordingCompanion.sln --configuration Release --no-restore
 
       - name: Test against the Windows build
-        run: dotnet test tests/SteamClipRemuxer.Core.Tests --configuration Release --no-build
+        run: dotnet test tests/SteamRecordingCompanion.Core.Tests --configuration Release --no-build
 
   package:
     name: Publish executables (Windows)
@@ -133,9 +133,9 @@ jobs:
       - name: Publish GUI and CLI
         shell: pwsh
         run: |
-          dotnet publish src/SteamClipRemuxer.Gui -c Release -r win-x64 --self-contained true `
+          dotnet publish src/SteamRecordingCompanion.Gui -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:PublishReadyToRun=true -o publish/gui
-          dotnet publish src/SteamClipRemuxer.Cli -c Release -r win-x64 --self-contained true `
+          dotnet publish src/SteamRecordingCompanion.Cli -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:PublishReadyToRun=true -o publish/cli
 
       - name: Collect the executables
@@ -143,13 +143,13 @@ jobs:
         run: |
           $v = '${{ steps.version.outputs.version }}'
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item publish/gui/SteamClipRemuxer.exe "dist/SteamClipRemuxer-$v-win-x64.exe"
+          Copy-Item publish/gui/SteamRecordingCompanion.exe "dist/SteamRecordingCompanion-$v-win-x64.exe"
           Copy-Item publish/cli/sclip.exe "dist/sclip-$v-win-x64.exe"
           Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v7
         with:
-          name: SteamClipRemuxer-${{ steps.version.outputs.version }}
+          name: SteamRecordingCompanion-${{ steps.version.outputs.version }}
           path: dist/
           # A hand-triggered build is for trying a branch out, so it expires sooner
           # than the build of main people may come back to.
@@ -166,5 +166,5 @@ jobs:
         run: |
           $v = '${{ steps.version.outputs.version }}'
           gh release upload '${{ github.event.release.tag_name }}' `
-            "dist/SteamClipRemuxer-$v-win-x64.exe" `
+            "dist/SteamRecordingCompanion-$v-win-x64.exe" `
             "dist/sclip-$v-win-x64.exe" --clobber
