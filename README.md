@@ -137,8 +137,9 @@ window follows Windows' light or dark setting.
 Set a game's name under Settings → Naming → Game names, as `730 = CS2`, one per line. A clip folder
 identifies its game only by app id, so without an entry an unrecognised game is called "App 440".
 
-Originals move to `<input>/processed/`. If YouTube upload is on, uploaded clips move to
-`<output>/uploaded/` — they are kept, not deleted, so you can still play them locally.
+Steam clips stay where they are written; the processed log records which were uploaded, and the
+clip list shows it. Exported video files are tracked by folder instead: originals move to
+`<input>/processed/`, and if YouTube upload is on, uploaded files move to `<output>/uploaded/`.
 Steam's own clip folders are only ever read; nothing is written back into them.
 
 ### Stitching clips together
@@ -281,8 +282,8 @@ the processed log beside the clip folder's size. Before a clip is moved to the b
 hashed again, and only the same hash lets it go, so a replaced, re-encoded or damaged file keeps
 its clip. Clips processed before this existed have no hash: one remuxed whole on its own is
 checked the long way, by comparing the file with the clip's own video; a reel or a joined file
-cannot be checked, and stays until it is processed again. Files moved into `uploaded` after an
-upload are followed there.
+cannot be checked, and stays until it is processed again. Files that older versions moved into
+`uploaded` after an upload are found there.
 
 ### Naming
 
@@ -423,7 +424,7 @@ across a 30x range of encode times**. Hence one software default (`libx265 -pres
 same format and differ only in speed).
 
 **The file kept on disk is still the lossless one.** The scaled copy is written to a scratch folder,
-uploaded, and deleted; only the verbatim remux is filed into `uploaded/`. That is enforced in code
+uploaded, and deleted; only the verbatim remux is kept as the output. That is enforced in code
 by keeping the upload path, the archive path and the temporary as three separate values, and it is
 covered by a test that reads the bytes back off disk.
 

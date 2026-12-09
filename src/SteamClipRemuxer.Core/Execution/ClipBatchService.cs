@@ -447,12 +447,10 @@ public sealed class ClipBatchService
             _log.Success($"  {result.VideoUrl}");
             processed.MarkUploaded(listing.Clip.Manifest.Id, result.VideoId);
 
-            // The lossless file is what gets filed away, never the scaled copy.
-            string moved = FileOrganizer.MoveToUploaded(
-                payload.ArchivePath, Path.GetDirectoryName(payload.ArchivePath)!);
-            processed.MoveOutput(payload.ArchivePath, moved);
-
-            return outcome with { Uploaded = true, VideoUrl = result.VideoUrl, OutputPath = moved };
+            // The file stays where it was written: the log records the upload, so nothing is
+            // moved and the log's path stays true. The lossless file is the output, never the scaled copy.
+            processed.Save(onError: m => _log.Warning(m));
+            return outcome with { Uploaded = true, VideoUrl = result.VideoUrl, OutputPath = payload.ArchivePath };
         }
         finally
         {
@@ -764,13 +762,8 @@ public sealed class ClipBatchService
 
         processed.Save(onError: m => _log.Warning(m));
 
-        // The lossless file is what gets filed away, never the scaled copy.
-        string moved = FileOrganizer.MoveToUploaded(
-            payload.ArchivePath, Path.GetDirectoryName(payload.ArchivePath)!);
-        processed.MoveOutput(payload.ArchivePath, moved);
-        processed.Save(onError: m => _log.Warning(m));
-
-        return outcome with { Uploaded = true, VideoUrl = result.VideoUrl, OutputPath = moved };
+        // The file stays where it was written; the log records the upload.
+        return outcome with { Uploaded = true, VideoUrl = result.VideoUrl, OutputPath = payload.ArchivePath };
     }
 
     /// <summary>Appends the timestamp list to a description, without leaving a blank line when there is none.</summary>

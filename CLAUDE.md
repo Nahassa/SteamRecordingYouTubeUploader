@@ -118,8 +118,9 @@ Exit code 0 has never been evidence here.
 - Deleting a Steam clip (`ClipCleanup`) needs proof that its output is still the file it was
   checked against: the output's video stream md5 and the folder's `ContentBytes`, recorded at
   processing time, are compared again just before each clip goes to the Recycle Bin. Only the
-  bin, never an outright delete. When an output moves (upload → `uploaded`), call
-  `ProcessedClipLog.MoveOutput` so the log follows it; `LocateOutput` covers older logs.
+  bin, never an outright delete. Steam clip outputs are no longer moved
+  on upload (the log is the record); if anything ever moves one, call
+  `ProcessedClipLog.MoveOutput`. `LocateOutput` finds files older versions moved into `uploaded`.
 
 ## Architecture
 

@@ -250,10 +250,8 @@ public class ArchiveInvariantTests : IDisposable
         return (ffmpeg, uploader);
     }
 
-    private string[] Archived() =>
-        Directory.Exists(Path.Combine(_output, FileOrganizer.UploadedFolderName))
-            ? Directory.GetFiles(Path.Combine(_output, FileOrganizer.UploadedFolderName))
-            : Array.Empty<string>();
+    // Outputs stay where they were written; an upload no longer moves them.
+    private string[] Archived() => Directory.GetFiles(_output, "*.mp4", SearchOption.AllDirectories);
 
     // ----------------------------------------------------------------- tests
 
@@ -289,11 +287,13 @@ public class ArchiveInvariantTests : IDisposable
     }
 
     [Fact]
-    public async Task The_log_follows_the_file_into_uploaded_with_its_fingerprint()
+    public async Task An_uploaded_file_stays_where_the_log_says_with_its_fingerprint()
     {
         await RunAsync(YouTubeUpscale.Off);
 
         ProcessedClip entry = Assert.Single(ProcessedClipLog.Load(_logFile).Entries);
+        Assert.NotNull(entry.UploadedAt);
+        Assert.False(Directory.Exists(Path.Combine(_output, FileOrganizer.UploadedFolderName)));
         Assert.Equal(Assert.Single(Archived()), entry.OutputPath);
         Assert.Equal("same", entry.OutputVideoMd5);
         Assert.NotNull(entry.SourceBytes);
@@ -356,12 +356,12 @@ public class ArchiveInvariantTests : IDisposable
     [Fact]
     public async Task A_failed_upload_keeps_the_lossless_file_where_it_was_and_drops_the_copy()
     {
-        // Nothing is archived, because nothing reached YouTube - but the remuxed file has to
+        // Nothing reached YouTube, so the log must not say it did - but the remuxed file has to
         // still be there for a later run to upload, and the temporary must not be.
         (Ffmpeg ffmpeg, _) = await RunAsync(
             YouTubeUpscale.To1080p, arrangeUpload: u => u.Fail = true);
 
-        Assert.Empty(Archived());
+        Assert.Null(Assert.Single(ProcessedClipLog.Load(_logFile).Entries).UploadedAt);
         Assert.False(File.Exists(ffmpeg.ScaledPath));
 
         string kept = Assert.Single(Directory.GetFiles(_output, "*.mp4"));
