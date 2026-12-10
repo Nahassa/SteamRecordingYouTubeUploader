@@ -74,6 +74,19 @@ public class Screenshots : IDisposable
     [AvaloniaFact]
     public void Main_window_light() => Save(Main(ThemeVariant.Light), "main-light");
 
+    /// <summary>A clean install: no folders set, so the list asks for the Steam recording folder.</summary>
+    [AvaloniaFact]
+    public void Main_window_first_run_dark()
+    {
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+        var window = new MainWindow(_library.State(s => { s.InputFolder = string.Empty; s.OutputFolder = string.Empty; }))
+        {
+            Width = 1280, Height = 780,
+        };
+        window.Show();
+        Save(window, "main-first-run-dark");
+    }
+
     /// <summary>
     /// A match reel being edited: zoomed in on a fight, the fight dropped (dashed), and a section
     /// marked by hand after it, selected with its edge handles.

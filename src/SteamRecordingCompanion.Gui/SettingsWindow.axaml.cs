@@ -84,7 +84,7 @@ public sealed partial class SettingsWindow : Window
         GameNames.TextChanged += (_, _) => UpdateExamples();
 
         BrowseInput.Click += async (_, _) => await BrowseAsync(InputFolder, "Folder holding your Steam recordings");
-        BrowseOutput.Click += async (_, _) => await BrowseAsync(OutputFolder, "Where the results are written");
+        BrowseOutput.Click += async (_, _) => await BrowseAsync(OutputFolder, "Where finished videos are written");
 
         OkButton.Click += (_, _) => { Apply(); Close(true); };
         CancelButton.Click += (_, _) => Close(false);

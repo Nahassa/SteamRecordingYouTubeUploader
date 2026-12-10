@@ -129,6 +129,7 @@ public sealed partial class MainWindow : Window
 
         FolderChip.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
         SettingsButton.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
+        EmptySettings.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
         LogButton.Click += (_, _) => ShowLog();
         ReloadItem.Click += (_, _) => Reload(keepSelection: true);
         FixTimelinesItem.Click += async (_, _) => await FixTimelinesAsync();
@@ -321,7 +322,10 @@ public sealed partial class MainWindow : Window
         }
 
         FolderText.Text = $"{Short(Settings.InputFolder)}  →  {Short(Settings.OutputFolder)}";
-        ToolTip.SetTip(FolderChip, $"Input: {Settings.InputFolder}\nOutput: {Settings.OutputFolder}\n\nClick to change them.");
+        ToolTip.SetTip(FolderChip,
+            $"Steam recordings: {Or(Settings.InputFolder)}\nFinished videos: {Or(Settings.OutputFolder)}\n\nClick to change them in Settings.");
+
+        static string Or(string path) => string.IsNullOrWhiteSpace(path) ? "not set" : path;
     }
 
     private void RestoreGeometry()
@@ -388,13 +392,24 @@ public sealed partial class MainWindow : Window
         foreach (ClipRow row in _all) row.PropertyChanged -= OnRowChanged;
         _all.Clear();
 
-        if (!Directory.Exists(Settings.InputFolder))
+        _library = LibraryStateOf(Settings.InputFolder);
+        switch (_library)
         {
-            SetStatus("Input folder not found.");
-        }
-        else
-        {
-            LoadSteamClips();
+            case LibraryState.NotSet:
+                SetStatus("Choose your Steam recording folder in Settings.");
+                break;
+            case LibraryState.Missing:
+                SetStatus("Steam recording folder not found.");
+                break;
+            case LibraryState.NoClips:
+                SetStatus("No Steam clips found in this folder.");
+                Log(LogLevel.Warning,
+                    $"No clip_* folders under '{Settings.InputFolder}'. Choose your Steam recording "
+                    + "folder (the one holding a 'clips' subfolder), or 'clips' itself.");
+                break;
+            default:
+                LoadSteamClips();
+                break;
         }
 
         foreach (ClipRow row in _all)
@@ -413,18 +428,20 @@ public sealed partial class MainWindow : Window
         LoadThumbnails();
     }
 
+    /// <summary>Why the list is empty before any clip is read, so the empty list can say what to do.</summary>
+    internal enum LibraryState { NotSet, Missing, NoClips, Ready }
+
+    private LibraryState _library = LibraryState.NotSet;
+
+    internal static LibraryState LibraryStateOf(string folder) =>
+        string.IsNullOrWhiteSpace(folder) ? LibraryState.NotSet
+        : !Directory.Exists(folder) ? LibraryState.Missing
+        : ClipFolder.ResolveClipsRoot(folder) is null ? LibraryState.NoClips
+        : LibraryState.Ready;
+
     private void LoadSteamClips()
     {
         var log = new DelegatePipelineLog(Log);
-
-        if (ClipFolder.ResolveClipsRoot(Settings.InputFolder) is null)
-        {
-            SetStatus("No Steam clips found in this folder.");
-            Log(LogLevel.Warning,
-                $"No clip_* folders under '{Settings.InputFolder}'. Point Input at your Steam "
-                + "recording folder (the one holding a 'clips' subfolder), or at 'clips' itself.");
-            return;
-        }
 
         IReadOnlyList<ClipListing> clips = ClipBatchService.FindClips(Settings, _state.Processed, _state.Names, log);
         DateTimeOffset now = DateTimeOffset.Now;
@@ -542,10 +559,15 @@ public sealed partial class MainWindow : Window
 
         Clips.SelectedItem = _shown.FirstOrDefault(r => KeyOf(r) == keepSelected) ?? _shown.FirstOrDefault();
 
-        EmptyText.IsVisible = _shown.Count == 0;
-        EmptyText.Text = _all.Count == 0
-            ? "No clips here. Check the input folder (top right) and the source switch."
-            : "No clips match this filter.";
+        EmptyState.IsVisible = _shown.Count == 0;
+        EmptySettings.IsVisible = _all.Count == 0 && _library != LibraryState.Ready;
+        EmptyText.Text = _all.Count > 0 ? "No clips match this filter." : _library switch
+        {
+            LibraryState.NotSet => "Choose your Steam recording folder in Settings, and the clips Steam has saved are listed here.",
+            LibraryState.Missing => $"The Steam recording folder was not found:\n{Settings.InputFolder}",
+            LibraryState.NoClips => "There are no Steam clips in this folder. Choose the folder that holds 'clips', or 'clips' itself.",
+            _ => "No clips yet. Clips you save in Steam are listed here.",
+        };
 
         if (_all.Count > 0 && _shown.Count != _all.Count)
             SetStatus($"{_shown.Count} of {_all.Count} clip(s) shown.");
@@ -852,6 +874,7 @@ public sealed partial class MainWindow : Window
         PreviewBadge.IsVisible = false;
         AspectRatio target = Settings.ParsedTargetAspect;
         PreviewFrame.Width = 900.0 * target.Numerator / target.Denominator;
+        PreviewFrame.IsVisible = row is not null;
 
         if (row is null)
         {
@@ -1047,7 +1070,7 @@ public sealed partial class MainWindow : Window
 
         if (string.IsNullOrWhiteSpace(Settings.OutputFolder))
         {
-            await Dialog.ShowAsync(this, "Output folder required", "Choose where the results go first: the folder button at the top right.");
+            await Dialog.ShowAsync(this, "Finished videos folder required", "Choose where finished videos go first, in Settings: the folder button at the top right.");
             return;
         }
 
@@ -1185,7 +1208,7 @@ public sealed partial class MainWindow : Window
     {
         if (!Directory.Exists(Settings.InputFolder))
         {
-            await Dialog.ShowAsync(this, "Input folder required", "Choose the input folder first.");
+            await Dialog.ShowAsync(this, "Steam recording folder required", "Choose your Steam recording folder in Settings first.");
             return;
         }
 

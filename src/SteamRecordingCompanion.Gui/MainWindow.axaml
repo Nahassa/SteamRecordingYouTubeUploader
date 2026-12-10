@@ -174,8 +174,13 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock x:Name="EmptyText" Classes="mute" HorizontalAlignment="Center" VerticalAlignment="Center"
-                     TextAlignment="Center" MaxWidth="360" IsVisible="False" />
+          <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Spacing="12" MaxWidth="360" IsVisible="False">
+            <TextBlock x:Name="EmptyText" Classes="mute" TextAlignment="Center" TextWrapping="Wrap" />
+            <Button x:Name="EmptySettings" Classes="go" Padding="14,6" HorizontalAlignment="Center">
+              <TextBlock Text="Open Settings" />
+            </Button>
+          </StackPanel>
         </Panel>
       </DockPanel>
 

@@ -54,7 +54,7 @@ Files already exported with Steam's Export Clip button are not read. Nothing lin
 back to the recording it came from, so there is nothing to cut or name it by. The last release that still
 handled them stays on the releases page.
 
-Point **Input** at your Steam recording folder, or at its `clips` subfolder; either works.
+Set **Steam recordings** in Settings → Library to the folder Steam records into (Steam → Settings → Game Recording), or to its `clips` subfolder; either works. Set **Finished videos** to where the results should go, outside Steam's folders. Both start empty, and the app reads nothing until they are set: it does not go looking for Steam on its own.
 
 Clips still at the full recording buffer are skipped, because an untouched clip spans whole
 rounds and has no single moment worth uploading. **Include clips shorter than** is that cut:
@@ -454,7 +454,7 @@ sign-in - and leaves the old folder where it was.
 ```
 src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamRecordingCompanion.Gui/     Avalonia window
-tests/                       Core: 550 tests; GUI: 32 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 550 tests; GUI: 37 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

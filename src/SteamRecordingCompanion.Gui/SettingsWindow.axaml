@@ -55,20 +55,21 @@
         <StackPanel x:Name="LibraryPage" Classes="page">
           <TextBlock Classes="h1" Text="Library" />
           <Grid Classes="row" ColumnDefinitions="210,*">
-            <TextBlock Text="Input folder" />
+            <TextBlock Text="Steam recordings" />
             <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
               <TextBox x:Name="InputFolder" />
               <Button x:Name="BrowseInput" Grid.Column="1" Classes="quiet" Content="Browse" Margin="6,0,0,0" />
             </Grid>
           </Grid>
-          <TextBlock Classes="mute" Text="Your Steam recording folder (the one holding 'clips'), or a folder of exported videos." />
+          <TextBlock Classes="mute" Text="The folder Steam records into, set under Game Recording in Steam's settings: the one holding 'clips', or 'clips' itself. Only read, except for clips you save as new ones." />
           <Grid Classes="row" ColumnDefinitions="210,*">
-            <TextBlock Text="Output folder" />
+            <TextBlock Text="Finished videos" />
             <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
               <TextBox x:Name="OutputFolder" />
               <Button x:Name="BrowseOutput" Grid.Column="1" Classes="quiet" Content="Browse" Margin="6,0,0,0" />
             </Grid>
           </Grid>
+          <TextBlock Classes="mute" Text="Where finished videos are written. Keep it outside Steam's folders." />
           <Grid Classes="row" ColumnDefinitions="210,*" Margin="0,8,0,0">
             <TextBlock Text="Tick on launch" />
             <ComboBox x:Name="LaunchBox" Grid.Column="1" Width="260" />

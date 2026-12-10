@@ -55,6 +55,41 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_clean_install_asks_for_the_steam_recording_folder_instead_of_reporting_an_error()
+    {
+        // Nothing is guessed: both folders start empty and the app reads nothing until they are set.
+        MainWindow window = Open(s => { s.InputFolder = string.Empty; s.OutputFolder = string.Empty; });
+
+        Assert.Empty(Rows(window));
+        Assert.True(Find<StackPanel>(window, "EmptyState").IsVisible);
+        Assert.True(Find<Button>(window, "EmptySettings").IsVisible);
+        Assert.Contains("Steam recording folder", Find<TextBlock>(window, "EmptyText").Text);
+        Assert.Equal("not set  →  not set", Find<TextBlock>(window, "FolderText").Text);
+    }
+
+    [AvaloniaFact]
+    public void A_blank_folder_is_not_set()
+    {
+        Assert.Equal(MainWindow.LibraryState.NotSet, MainWindow.LibraryStateOf(""));
+        Assert.Equal(MainWindow.LibraryState.NotSet, MainWindow.LibraryStateOf("   "));
+    }
+
+    [AvaloniaFact]
+    public void Folders_that_are_missing_empty_or_hold_clips_are_told_apart()
+    {
+        Assert.Equal(MainWindow.LibraryState.Missing, MainWindow.LibraryStateOf(Path.Combine(_library.Root, "nowhere")));
+        Assert.Equal(MainWindow.LibraryState.NoClips, MainWindow.LibraryStateOf(_library.Output));
+        Assert.Equal(MainWindow.LibraryState.Ready, MainWindow.LibraryStateOf(_library.Root));
+    }
+
+    [AvaloniaFact]
+    public void With_clips_listed_the_empty_state_is_hidden()
+    {
+        MainWindow window = Open();
+        Assert.False(Find<StackPanel>(window, "EmptyState").IsVisible);
+    }
+
+    [AvaloniaFact]
     public void Lists_every_clip_newest_first_and_ticks_those_since_last_session()
     {
         MainWindow window = Open();
