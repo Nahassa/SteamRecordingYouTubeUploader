@@ -86,8 +86,9 @@ what the clip will become. The checkbox appears on hover and stays on a ticked t
 clips are dimmed rather than hidden.
 
 The toggle at the left of the toolbar switches to the list, one row per clip with its output name,
-map, mode, best moment, recording time, status and its own *Whole*/*Highlights* switch. The choice
-is remembered.
+map, mode, best moment, recording time, status and its own *Whole*/*Highlights* switch. Settings → Library →
+**Open clips in** sets the view the app starts in: *The view used last* (the default), *Grid* or
+*List*. The toggle switches views at any time either way.
 
 ![List view](docs/screenshots/main-list-dark.png)
 
@@ -469,7 +470,7 @@ sign-in - and leaves the old folder where it was.
 ```
 src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamRecordingCompanion.Gui/     Avalonia window
-tests/                       Core: 553 tests; GUI: 45 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 558 tests; GUI: 48 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

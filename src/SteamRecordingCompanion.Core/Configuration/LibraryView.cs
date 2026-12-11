@@ -9,3 +9,16 @@ public enum LibraryView
     /// <summary>One row per clip, with its name and details.</summary>
     List,
 }
+
+/// <summary>Which view the main window opens in.</summary>
+public enum StartupView
+{
+    /// <summary>Whichever view was in use when the app was last closed.</summary>
+    LastUsed,
+
+    /// <summary>Always the grid, whatever was used last.</summary>
+    Grid,
+
+    /// <summary>Always the list, whatever was used last.</summary>
+    List,
+}

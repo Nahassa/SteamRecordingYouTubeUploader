@@ -290,8 +290,10 @@ public sealed partial class MainWindow : Window
         {
             Upload.IsChecked = Settings.EnableYouTubeUpload;
             StopBeforeDeaths.IsChecked = Settings.StopBeforeDeaths;
-            ViewGrid.IsChecked = Settings.LibraryView != LibraryView.List;
-            ViewList.IsChecked = Settings.LibraryView == LibraryView.List;
+            // The toggle still records the last view used; "Open clips in" may override it here.
+            LibraryView opening = Settings.OpeningView();
+            ViewGrid.IsChecked = opening != LibraryView.List;
+            ViewList.IsChecked = opening == LibraryView.List;
             ApplyCuttingDefaults();
         }
         finally
@@ -300,7 +302,7 @@ public sealed partial class MainWindow : Window
         }
 
         UpdateFolderText();
-        SetView(Settings.LibraryView != LibraryView.List, remember: false);
+        SetView(ViewList.IsChecked != true, remember: false);
         Reload(keepSelection: false);
     }
 

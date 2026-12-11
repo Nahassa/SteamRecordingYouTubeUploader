@@ -73,6 +73,18 @@ public sealed class AppSettings
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public LibraryView LibraryView { get; set; } = LibraryView.Grid;
 
+    /// <summary>Settings → Library → "Open clips in": a fixed view, or the last one used.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public StartupView StartupView { get; set; } = StartupView.LastUsed;
+
+    /// <summary>The view the main window opens in, from <see cref="StartupView"/> and the last one used.</summary>
+    public LibraryView OpeningView() => StartupView switch
+    {
+        StartupView.Grid => LibraryView.Grid,
+        StartupView.List => LibraryView.List,
+        _ => LibraryView,
+    };
+
     /// <summary>"Kill highlights only" on the main window, remembered between sessions.</summary>
     public bool KillHighlightsOnly { get; set; }
 

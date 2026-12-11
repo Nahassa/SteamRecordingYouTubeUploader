@@ -71,6 +71,11 @@
           </Grid>
           <TextBlock Classes="mute" Text="Where finished videos are written. Keep it outside Steam's folders." />
           <Grid Classes="row" ColumnDefinitions="210,*" Margin="0,8,0,0">
+            <TextBlock Text="Open clips in" />
+            <ComboBox x:Name="StartupViewBox" Grid.Column="1" Width="260" />
+          </Grid>
+          <TextBlock Classes="mute" Text="The view the app starts in. The grid and list buttons above the clips still switch between them at any time." />
+          <Grid Classes="row" ColumnDefinitions="210,*" Margin="0,8,0,0">
             <TextBlock Text="Tick on launch" />
             <ComboBox x:Name="LaunchBox" Grid.Column="1" Width="260" />
           </Grid>

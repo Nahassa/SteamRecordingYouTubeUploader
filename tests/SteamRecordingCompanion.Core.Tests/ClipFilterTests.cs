@@ -45,6 +45,39 @@ public class ClipFilterTests
     }
 
     [Theory]
+    [InlineData(StartupView.LastUsed, LibraryView.List, LibraryView.List)]
+    [InlineData(StartupView.LastUsed, LibraryView.Grid, LibraryView.Grid)]
+    [InlineData(StartupView.Grid, LibraryView.List, LibraryView.Grid)]
+    [InlineData(StartupView.List, LibraryView.Grid, LibraryView.List)]
+    public void The_window_opens_in_the_chosen_view_or_the_last_one_used(StartupView startup, LibraryView last, LibraryView expected)
+    {
+        var settings = new AppSettings { StartupView = startup, LibraryView = last };
+        Assert.Equal(expected, settings.OpeningView());
+    }
+
+    [Fact]
+    public void A_settings_file_without_a_view_opens_in_the_view_used_last_which_starts_as_the_grid()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "settings-" + Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(path, """{"InputFolder":"D:/rec"}""");
+        try
+        {
+            AppSettings loaded = AppSettings.Load(path, _ => { });
+            Assert.Equal(StartupView.LastUsed, loaded.StartupView);
+            Assert.Equal(LibraryView.Grid, loaded.OpeningView());
+
+            loaded.StartupView = StartupView.List;
+            loaded.Save(path);
+            Assert.Contains("\"StartupView\": \"List\"", File.ReadAllText(path), StringComparison.Ordinal);
+            Assert.Equal(StartupView.List, AppSettings.Load(path, _ => { }).StartupView);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
     [InlineData("clip_cropped_7435ms.pb")]
     [InlineData("clip_cropped_41707ms.pb")]
     [InlineData("clip_cropped_42037ms.pb")]

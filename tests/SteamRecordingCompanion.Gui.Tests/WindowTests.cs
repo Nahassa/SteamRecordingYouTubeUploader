@@ -596,6 +596,42 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_fixed_startup_view_wins_over_the_last_one_used_and_the_toggle_still_records()
+    {
+        var state = _library.State(s =>
+        {
+            s.StartupView = Core.Configuration.StartupView.List;
+            s.LibraryView = Core.Configuration.LibraryView.Grid;
+        });
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle(window);
+        Assert.True(Find<RadioButton>(window, "ViewList").IsChecked);
+        Assert.Contains("clips", Find<ListBox>(window, "Clips").Classes);
+        // Opening in the fixed view does not count as using it.
+        Assert.Equal(Core.Configuration.LibraryView.Grid, state.Settings.LibraryView);
+
+        Find<RadioButton>(window, "ViewGrid").IsChecked = true;
+        Settle(window);
+        Assert.Equal(Core.Configuration.LibraryView.Grid, state.Settings.LibraryView);
+        Assert.Equal(Core.Configuration.StartupView.List, state.Settings.StartupView);
+    }
+
+    [AvaloniaFact]
+    public void Settings_saves_the_startup_view()
+    {
+        var settings = new Core.Configuration.AppSettings();
+        var window = new SettingsWindow(settings, null, SettingsPage.Library);
+        window.Show();
+        ComboBox box = Find<ComboBox>(window, "StartupViewBox");
+        Assert.Equal(SettingsWindow.LastUsedViewLabel, box.SelectedItem);
+
+        box.SelectedItem = SettingsWindow.GridViewLabel;
+        Find<Button>(window, "OkButton").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(Core.Configuration.StartupView.Grid, settings.StartupView);
+    }
+
+    [AvaloniaFact]
     public void Settings_cancel_changes_nothing_and_save_writes_through()
     {
         var settings = new Core.Configuration.AppSettings();

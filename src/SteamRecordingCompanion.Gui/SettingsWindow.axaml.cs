@@ -53,6 +53,7 @@ public sealed partial class SettingsWindow : Window
         Upscale.ItemsSource = new[] { OffLabel, "1080p", "1440p" };
         TimestampBox.ItemsSource = new[] { KeepLabel, DateOnlyLabel, NoneLabel };
         LaunchBox.ItemsSource = new[] { SinceLastSessionLabel, TodayLabel, NothingLabel };
+        StartupViewBox.ItemsSource = new[] { LastUsedViewLabel, GridViewLabel, ListViewLabel };
         CredentialsNote.Text = $"Credentials and sign-in tokens live in {AppPaths.DataDirectory}";
 
         Nav.SelectionChanged += (_, _) => ShowPage((SettingsPage)Math.Max(0, Nav.SelectedIndex));
@@ -194,6 +195,24 @@ public sealed partial class SettingsWindow : Window
     private static string Or(TextBox box, string fallback) =>
         string.IsNullOrWhiteSpace(box.Text) ? fallback : box.Text;
 
+    internal const string LastUsedViewLabel = "The view used last";
+    internal const string GridViewLabel = "Grid";
+    internal const string ListViewLabel = "List";
+
+    private static string LabelFor(StartupView view) => view switch
+    {
+        StartupView.Grid => GridViewLabel,
+        StartupView.List => ListViewLabel,
+        _ => LastUsedViewLabel,
+    };
+
+    private static StartupView StartupViewFor(string? label) => label switch
+    {
+        GridViewLabel => StartupView.Grid,
+        ListViewLabel => StartupView.List,
+        _ => StartupView.LastUsed,
+    };
+
     private static string LabelFor(Core.Configuration.LaunchSelection selection) => selection switch
     {
         Core.Configuration.LaunchSelection.RecordedToday => TodayLabel,
@@ -245,6 +264,7 @@ public sealed partial class SettingsWindow : Window
         InputFolder.Text = _settings.InputFolder;
         OutputFolder.Text = _settings.OutputFolder;
         LaunchBox.SelectedItem = LabelFor(_settings.LaunchSelection);
+        StartupViewBox.SelectedItem = LabelFor(_settings.StartupView);
         MaxClipSeconds.Value = Math.Clamp(_settings.MaxClipSeconds, 1, 3600);
         IncludeLong.IsChecked = _settings.IncludeLongClips;
         RespectCrop.IsChecked = _settings.RespectSteamCrop;
@@ -292,6 +312,7 @@ public sealed partial class SettingsWindow : Window
         _settings.InputFolder = (InputFolder.Text ?? string.Empty).Trim();
         _settings.OutputFolder = (OutputFolder.Text ?? string.Empty).Trim();
         _settings.LaunchSelection = SelectionFor(LaunchBox.SelectedItem as string);
+        _settings.StartupView = StartupViewFor(StartupViewBox.SelectedItem as string);
         _settings.MaxClipSeconds = (int)(MaxClipSeconds.Value ?? 120);
         _settings.IncludeLongClips = IncludeLong.IsChecked == true;
         _settings.RespectSteamCrop = RespectCrop.IsChecked == true;
