@@ -24,8 +24,8 @@ The second command returning anything means the branch is behind. Rebase or star
 
 ```bash
 dotnet build                                   # all four projects, 0 warnings expected
-dotnet test tests/SteamRecordingCompanion.Core.Tests  # 550 tests
-dotnet test tests/SteamRecordingCompanion.Gui.Tests   # 37 headless window tests
+dotnet test tests/SteamRecordingCompanion.Core.Tests  # 553 tests
+dotnet test tests/SteamRecordingCompanion.Gui.Tests   # 39 headless window tests
 SCREENSHOT_DIR=/some/dir dotnet test tests/SteamRecordingCompanion.Gui.Tests --filter Screenshots
 ```
 

@@ -74,6 +74,27 @@ public class Screenshots : IDisposable
     [AvaloniaFact]
     public void Main_window_light() => Save(Main(ThemeVariant.Light), "main-light");
 
+    /// <summary>An uploaded clip selected: the right panel links to its video.</summary>
+    [AvaloniaFact]
+    public void Main_window_uploaded_dark()
+    {
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+        AppState state = _library.State();
+        Core.Steam.ClipFolder dust = Core.Steam.ClipFolder.Discover(_library.Root)
+            .Single(c => File.ReadAllText(c.TimelinePath!).Contains("\"Dust II\"", StringComparison.Ordinal));
+        string output = Path.Combine(_library.Output, "Dust II.mp4");
+        File.WriteAllText(output, "video");
+        state.Processed.MarkRemuxed(dust.Manifest.Id, dust.FolderName, "CS2 - Dust II", output);
+        state.Processed.MarkUploaded(dust.Manifest.Id, "dQw4w9WgXcQ");
+
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle();
+        var list = window.FindControl<ListBox>("Clips")!;
+        list.SelectedItem = ((IEnumerable<ClipRow>)list.ItemsSource!).Single(r => r.Detail.StartsWith("Dust", StringComparison.Ordinal));
+        Save(window, "main-uploaded-dark");
+    }
+
     /// <summary>A clean install: no folders set, so the list asks for the Steam recording folder.</summary>
     [AvaloniaFact]
     public void Main_window_first_run_dark()

@@ -22,6 +22,30 @@ public class ClipStatusTests
         ClipStatus.For(entry, _ => fileExists);
 
     [Fact]
+    public void An_uploaded_clip_links_to_its_video()
+    {
+        ClipStatus status = Status(Entry(remuxed: true, uploaded: true) with { YouTubeVideoId = "dQw4w9WgXcQ" });
+        Assert.Equal("https://www.youtube.com/watch?v=dQw4w9WgXcQ", status.YouTubeUrl);
+    }
+
+    [Fact]
+    public void No_link_without_an_upload_or_a_recorded_id()
+    {
+        Assert.Null(Status(Entry(remuxed: true, uploaded: true)).YouTubeUrl);
+        Assert.Null(Status(Entry(remuxed: true) with { YouTubeVideoId = "abc" }).YouTubeUrl);
+        Assert.Null(Status(null).YouTubeUrl);
+    }
+
+    [Fact]
+    public void A_damaged_id_cannot_point_the_link_elsewhere()
+    {
+        string? url = Status(Entry(remuxed: true, uploaded: true) with { YouTubeVideoId = "x&list=y/../../evil" }).YouTubeUrl;
+        Assert.StartsWith("https://www.youtube.com/watch?v=", url);
+        Assert.DoesNotContain("&", url!["https://www.youtube.com/watch?v=".Length..]);
+        Assert.DoesNotContain("/", url!["https://www.youtube.com/watch?v=".Length..]);
+    }
+
+    [Fact]
     public void A_clip_with_no_entry_is_untouched()
     {
         ClipStatus status = Status(null);

@@ -113,7 +113,10 @@ kill highlights* under Settings → Highlights to have unedited clips follow the
 **Right panel.** The preview shows the clip at its display aspect. *This clip becomes* gives
 the file name and YouTube title for the clip's current mode, from the same code the run uses. Edit
 the **Name** box (F2 jumps there) to name a clip yourself; that name is used for the file and the
-title alike, survives restarts, and **Reset** puts the generated one back. *What gets kept* draws
+title alike, survives restarts, and **Reset** puts the generated one back. Once a clip is
+uploaded, *On YouTube* shows the link to its video with **Open** (in your browser) and **Copy link**;
+every clip in a compilation links to the same video. The link is built from the video id kept in
+the processed log, so it also appears for clips uploaded earlier, as long as an id was recorded. *What gets kept* draws
 the clip as a strip: the match along the bottom, each fight as a tick, and the stretches a reel
 keeps shaded. It redraws as you change min kills, intro and outro, so you see what a reel will hold
 before running it. It is an estimate that assumes Steam's three-second chunks; the cut itself reads
@@ -454,7 +457,7 @@ sign-in - and leaves the old folder where it was.
 ```
 src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamRecordingCompanion.Gui/     Avalonia window
-tests/                       Core: 550 tests; GUI: 37 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 553 tests; GUI: 39 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

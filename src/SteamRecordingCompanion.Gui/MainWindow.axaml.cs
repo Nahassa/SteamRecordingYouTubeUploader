@@ -130,6 +130,8 @@ public sealed partial class MainWindow : Window
         FolderChip.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
         SettingsButton.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
         EmptySettings.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
+        OpenYouTube.Click += async (_, _) => await OpenYouTubeAsync();
+        CopyYouTube.Click += async (_, _) => await CopyYouTubeAsync();
         LogButton.Click += (_, _) => ShowLog();
         ReloadItem.Click += (_, _) => Reload(keepSelection: true);
         FixTimelinesItem.Click += async (_, _) => await FixTimelinesAsync();
@@ -949,12 +951,37 @@ public sealed partial class MainWindow : Window
             ? ClipBatchService.HighlightsTitleFor(listing, Settings, file)
             : ClipBatchService.ClipTitleFor(listing, Settings, file);
 
+        ShowYouTubeLink(listing.Status.YouTubeUrl);
+
         int others = Ticked().Count(r => r.Mode == row.Mode && !ReferenceEquals(r, row));
         JoinNote.IsVisible = Join.IsChecked == true && row.IsChecked && others > 0;
         JoinNote.Text = $"Joined with {others} other ticked {(reel ? "reel" : "clip")}{(others == 1 ? "" : "s")} into one video, "
             + "named by the Compilation templates in Settings › Naming.";
 
         RefreshTimeline();
+    }
+
+    // ---------------------------------------------------------------- YouTube link
+
+    private void ShowYouTubeLink(string? url)
+    {
+        YouTubePanel.IsVisible = url is not null;
+        YouTubeLink.Text = url ?? string.Empty;
+        CopyYouTubeText.Text = "Copy link";
+    }
+
+    private async Task OpenYouTubeAsync()
+    {
+        if (YouTubeLink.Text is not { Length: > 0 } url || GetTopLevel(this)?.Launcher is not { } launcher) return;
+        if (!await launcher.LaunchUriAsync(new Uri(url)))
+            Log(LogLevel.Warning, $"Could not open {url} in the browser.");
+    }
+
+    private async Task CopyYouTubeAsync()
+    {
+        if (YouTubeLink.Text is not { Length: > 0 } url || Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(url);
+        CopyYouTubeText.Text = "Copied";
     }
 
     /// <summary>Redraws what a reel of the selected clip keeps, from the boxes as they stand.</summary>

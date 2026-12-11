@@ -55,6 +55,32 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void An_uploaded_clip_shows_its_youtube_link_and_a_new_one_does_not()
+    {
+        var state = _library.State();
+        ClipFolder dust = ClipFolder.Discover(_library.Root)
+            .Single(c => File.ReadAllText(c.TimelinePath!).Contains("\"Dust II\"", StringComparison.Ordinal));
+        string output = Path.Combine(_library.Output, "Dust II.mp4");
+        File.WriteAllText(output, "video");
+        state.Processed.MarkRemuxed(dust.Manifest.Id, dust.FolderName, "CS2 - Dust II", output);
+        state.Processed.MarkUploaded(dust.Manifest.Id, "dQw4w9WgXcQ");
+
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle(window);
+        ListBox list = Find<ListBox>(window, "Clips");
+
+        list.SelectedItem = Rows(window).Single(r => r.Detail.StartsWith("Dust", StringComparison.Ordinal));
+        Settle(window);
+        Assert.True(Find<StackPanel>(window, "YouTubePanel").IsVisible);
+        Assert.Equal("https://www.youtube.com/watch?v=dQw4w9WgXcQ", Find<SelectableTextBlock>(window, "YouTubeLink").Text);
+
+        list.SelectedItem = Rows(window).Single(r => r.Detail.StartsWith("Nuke", StringComparison.Ordinal));
+        Settle(window);
+        Assert.False(Find<StackPanel>(window, "YouTubePanel").IsVisible);
+    }
+
+    [AvaloniaFact]
     public void A_clean_install_asks_for_the_steam_recording_folder_instead_of_reporting_an_error()
     {
         // Nothing is guessed: both folders start empty and the app reads nothing until they are set.

@@ -222,6 +222,20 @@
               <SelectableTextBlock x:Name="FileText" TextWrapping="Wrap" />
               <TextBlock x:Name="TitleKey" Classes="key" Text="YouTube title" Margin="0,8,0,0" />
               <SelectableTextBlock x:Name="TitleText" TextWrapping="Wrap" />
+              <StackPanel x:Name="YouTubePanel" IsVisible="False">
+                <TextBlock Classes="key" Text="On YouTube" Margin="0,8,0,0" />
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <SelectableTextBlock x:Name="YouTubeLink" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <Button x:Name="OpenYouTube" Grid.Column="1" Classes="quiet" Margin="6,0,0,0"
+                          ToolTip.Tip="Open the video in your browser.">
+                    <TextBlock Text="Open" />
+                  </Button>
+                  <Button x:Name="CopyYouTube" Grid.Column="2" Classes="quiet" Margin="6,0,0,0"
+                          ToolTip.Tip="Copy the link to the clipboard.">
+                    <TextBlock x:Name="CopyYouTubeText" Text="Copy link" />
+                  </Button>
+                </Grid>
+              </StackPanel>
               <TextBlock x:Name="JoinNote" Classes="mute" Margin="0,8,0,0" IsVisible="False" />
             </StackPanel>
           </Border>

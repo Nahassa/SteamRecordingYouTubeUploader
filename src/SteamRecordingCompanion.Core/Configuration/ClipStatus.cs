@@ -23,6 +23,13 @@ public sealed record ClipStatus
     /// <summary>The output was cut down to the clip's fights rather than being the whole clip.</summary>
     public required bool CutToHighlights { get; init; }
 
+    /// <summary>The video it was uploaded as, when the log recorded one. Shared by every clip of a compilation.</summary>
+    public string? YouTubeVideoId { get; init; }
+
+    /// <summary>Where to watch it, or null when it was not uploaded or no id was recorded.</summary>
+    public string? YouTubeUrl =>
+        Uploaded && YouTubeVideoId is { Length: > 0 } id ? Youtube.UploadResult.UrlFor(id) : null;
+
     /// <summary>Nothing has been done with this clip yet.</summary>
     public bool Untouched => !Remuxed && !Uploaded;
 
@@ -62,6 +69,7 @@ public sealed record ClipStatus
                 && entry.OutputPath.Length > 0
                 && !exists(entry.OutputPath),
             CutToHighlights = entry.CutToHighlights,
+            YouTubeVideoId = entry.YouTubeVideoId,
         };
     }
 }
