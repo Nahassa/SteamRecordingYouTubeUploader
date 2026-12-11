@@ -69,6 +69,10 @@ public sealed class AppSettings
     /// </summary>
     public bool HighlightIncludeWarmup { get; set; }
 
+    /// <summary>Whether the main window shows clips as a grid of tiles or as a list.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public LibraryView LibraryView { get; set; } = LibraryView.Grid;
+
     /// <summary>"Kill highlights only" on the main window, remembered between sessions.</summary>
     public bool KillHighlightsOnly { get; set; }
 

@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
@@ -55,8 +56,11 @@ public sealed partial class MainWindow : Window
     /// <summary>The rows on show, which is what the list binds to.</summary>
     private readonly ObservableCollection<ClipRow> _shown = new();
 
-    private readonly Dictionary<ClipFilter, RadioButton> _chips = new();
     private ClipFilter _filter = ClipFilter.All;
+    private string? _game;
+    private IDataTemplate? _rowTemplate;
+    private ITemplate<Panel?>? _rowPanel;
+    private WrapPanel? _tilePanel;
 
     /// <summary>
     /// When the app was closed last time, read once at startup. The setting is overwritten on
@@ -111,7 +115,6 @@ public sealed partial class MainWindow : Window
 
         foreach (string warning in _state.LoadWarnings) Log(LogLevel.Warning, warning);
 
-        BuildFilters();
         Wire();
         RestoreGeometry();
         Restore();
@@ -136,6 +139,25 @@ public sealed partial class MainWindow : Window
         ReloadItem.Click += (_, _) => Reload(keepSelection: true);
         FixTimelinesItem.Click += async (_, _) => await FixTimelinesAsync();
         CleanupItem.Click += async (_, _) => await OpenCleanupAsync();
+        CleanupButton.Click += async (_, _) => await OpenCleanupAsync();
+
+        _rowTemplate = Clips.ItemTemplate;
+        _rowPanel = Clips.ItemsPanel;
+        ViewGrid.IsCheckedChanged += (_, _) => { if (ViewGrid.IsChecked == true) SetView(grid: true); };
+        ViewList.IsCheckedChanged += (_, _) => { if (ViewList.IsChecked == true) SetView(grid: false); };
+        Clips.SizeChanged += (_, _) => SizeTiles();
+        StatusFilter.SelectionChanged += (_, _) =>
+        {
+            if (_syncing || StatusFilter.SelectedItem is not FilterItem item || item.Filter == _filter) return;
+            _filter = item.Filter;
+            ApplyFilter();
+        };
+        GameFilter.SelectionChanged += (_, _) =>
+        {
+            if (_syncing || GameFilter.SelectedItem is not GameItem item || item.Game == _game) return;
+            _game = item.Game;
+            ApplyFilter();
+        };
 
         SelectNone.Click += (_, _) => SelectWhere(_ => false);
         SelectToday.Click += (_, _) => SelectWhere(row => Rule(LaunchSelection.RecordedToday, row));
@@ -221,27 +243,16 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    private void BuildFilters()
+    private static string GameOf(ClipRow row) => row.Listing?.GameName ?? string.Empty;
+
+    private sealed record FilterItem(ClipFilter Filter, string Label, int Count)
     {
-        foreach (ClipFilter filter in Enum.GetValues<ClipFilter>())
-        {
-            var chip = new RadioButton
-            {
-                Classes = { "chip" },
-                GroupName = "filter",
-                Margin = new Thickness(0, 0, 6, 6),
-                IsChecked = filter == ClipFilter.All,
-            };
-            ClipFilter captured = filter;
-            chip.IsCheckedChanged += (_, _) =>
-            {
-                if (chip.IsChecked != true || _filter == captured) return;
-                _filter = captured;
-                ApplyFilter();
-            };
-            _chips[filter] = chip;
-            Filters.Children.Add(chip);
-        }
+        public override string ToString() => $"{Label}  ·  {Count.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    private sealed record GameItem(string? Game, string Label)
+    {
+        public override string ToString() => Label;
     }
 
     private static string FilterLabel(ClipFilter filter) => filter switch
@@ -279,6 +290,8 @@ public sealed partial class MainWindow : Window
         {
             Upload.IsChecked = Settings.EnableYouTubeUpload;
             StopBeforeDeaths.IsChecked = Settings.StopBeforeDeaths;
+            ViewGrid.IsChecked = Settings.LibraryView != LibraryView.List;
+            ViewList.IsChecked = Settings.LibraryView == LibraryView.List;
             ApplyCuttingDefaults();
         }
         finally
@@ -287,7 +300,65 @@ public sealed partial class MainWindow : Window
         }
 
         UpdateFolderText();
+        SetView(Settings.LibraryView != LibraryView.List, remember: false);
         Reload(keepSelection: false);
+    }
+
+    // ---------------------------------------------------------------- grid and list
+
+    /// <summary>
+    /// Shows the clips as a grid of tiles, as Steam's own Recordings view does, or as the list.
+    /// The same ListBox either way, so selection, ticks and every handler stay as they are.
+    /// </summary>
+    private void SetView(bool grid, bool remember = true)
+    {
+        Clips.Classes.Set("grid", grid);
+        Clips.Classes.Set("clips", !grid);
+        if (grid)
+        {
+            Clips.ItemTemplate = (IDataTemplate)Resources["TileTemplate"]!;
+            Clips.ItemsPanel = new FuncTemplate<Panel?>(() => _tilePanel = new WrapPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                Margin = new Thickness(TileGutter, TileGutter, 0, TileGutter),
+            });
+        }
+        else
+        {
+            Clips.ItemTemplate = _rowTemplate;
+            Clips.ItemsPanel = _rowPanel!;
+            _tilePanel = null;
+        }
+        ScrollViewer.SetHorizontalScrollBarVisibility(Clips, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
+        SizeTiles();
+
+        if (!remember || _syncing) return;
+        Settings.LibraryView = grid ? LibraryView.Grid : LibraryView.List;
+        Persist();
+    }
+
+    private const double TileGutter = 6;
+    private const double TileMinWidth = 230;
+
+    /// <summary>
+    /// Fills the width with whole tiles: as many columns as fit at the minimum width, each then
+    /// widened to share what is left, and every tile 16:9 - the shape the clip is exported at.
+    /// </summary>
+    private void SizeTiles()
+    {
+        if (_tilePanel is null) return;
+        (double width, double height) = TileSize(Clips.Bounds.Width);
+        _tilePanel.ItemWidth = width;
+        _tilePanel.ItemHeight = height;
+    }
+
+    internal static (double Width, double Height) TileSize(double available)
+    {
+        // The scrollbar overlays rather than takes space, but leave it room so tiles are not under it.
+        double usable = Math.Max(TileMinWidth, available - 2 * TileGutter - 12);
+        int columns = Math.Max(1, (int)(usable / TileMinWidth));
+        double width = Math.Floor(usable / columns);
+        return (width, Math.Round((width - 8) * 9 / 16 + 8));
     }
 
     /// <summary>
@@ -522,7 +593,8 @@ public sealed partial class MainWindow : Window
                 {
                     // Read the bytes rather than holding Steam's own file open.
                     using var stream = new MemoryStream(File.ReadAllBytes(path));
-                    return Bitmap.DecodeToWidth(stream, 144);
+                    // Wide enough for a grid tile; the list's thumbnail scales it down.
+                    return Bitmap.DecodeToWidth(stream, 400);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
                 {
@@ -539,25 +611,39 @@ public sealed partial class MainWindow : Window
     {
         keepSelected ??= SelectedRow() is { } s ? KeyOf(s) : null;
 
-        foreach ((ClipFilter filter, RadioButton chip) in _chips)
-        {
-            int count = _all.Count(r => Passes(filter, r));
-            chip.Content = new StackPanel
-            {
-                Orientation = Avalonia.Layout.Orientation.Horizontal,
-                Spacing = 6,
-                Children =
-                {
-                    new TextBlock { Text = FilterLabel(filter) },
-                    new TextBlock { Text = count.ToString(CultureInfo.InvariantCulture), FontWeight = Avalonia.Media.FontWeight.SemiBold },
-                },
-            };
+        // Games first: the status counts are of the game being shown.
+        List<string> games = _all.Select(GameOf).Where(g => g.Length > 0).Distinct(StringComparer.Ordinal)
+            .OrderBy(g => g, StringComparer.CurrentCulture).ToList();
+        if (_game is not null && !games.Contains(_game, StringComparer.Ordinal)) _game = null;
+        List<ClipRow> ofGame = _all.Where(r => _game is null || GameOf(r) == _game).ToList();
+
+        var statuses = Enum.GetValues<ClipFilter>()
+            .Select(f => new FilterItem(f, FilterLabel(f), ofGame.Count(r => Passes(f, r))))
             // An empty filter is noise; the one that is on stays, so it can be turned off.
-            chip.IsVisible = filter == ClipFilter.All || count > 0 || filter == _filter;
+            .Where(i => i.Filter == ClipFilter.All || i.Count > 0 || i.Filter == _filter)
+            .ToList();
+
+        bool was = _syncing;
+        _syncing = true;
+        try
+        {
+            var gameItems = new List<GameItem> { new(null, "All games") };
+            gameItems.AddRange(games.Select(g => new GameItem(g, g)));
+            GameFilter.ItemsSource = gameItems;
+            GameFilter.SelectedItem = gameItems.First(i => i.Game == _game);
+            // One game is the usual case, and a choice of one is noise.
+            GameFilter.IsVisible = games.Count > 1;
+
+            StatusFilter.ItemsSource = statuses;
+            StatusFilter.SelectedItem = statuses.First(i => i.Filter == _filter);
+        }
+        finally
+        {
+            _syncing = was;
         }
 
         _shown.Clear();
-        foreach (ClipRow row in _all.Where(r => Passes(_filter, r))) _shown.Add(row);
+        foreach (ClipRow row in ofGame.Where(r => Passes(_filter, r))) _shown.Add(row);
 
         Clips.SelectedItem = _shown.FirstOrDefault(r => KeyOf(r) == keepSelected) ?? _shown.FirstOrDefault();
 

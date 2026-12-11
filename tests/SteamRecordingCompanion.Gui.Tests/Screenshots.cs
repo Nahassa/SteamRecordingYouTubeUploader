@@ -52,10 +52,10 @@ public class Screenshots : IDisposable
         }
     }
 
-    private MainWindow Main(ThemeVariant theme)
+    private MainWindow Main(ThemeVariant theme, Core.Configuration.LibraryView view = Core.Configuration.LibraryView.Grid)
     {
         Application.Current!.RequestedThemeVariant = theme;
-        var window = new MainWindow(_library.State(s => s.KillHighlightsOnly = true)) { Width = 1280, Height = 780 };
+        var window = new MainWindow(_library.State(s => { s.KillHighlightsOnly = true; s.LibraryView = view; })) { Width = 1280, Height = 780 };
         window.Show();
         Settle();
 
@@ -70,6 +70,10 @@ public class Screenshots : IDisposable
 
     [AvaloniaFact]
     public void Main_window_dark() => Save(Main(ThemeVariant.Dark), "main-dark");
+
+    /// <summary>The list view: one row per clip, with its own Whole/Highlights switch.</summary>
+    [AvaloniaFact]
+    public void Main_window_list_dark() => Save(Main(ThemeVariant.Dark, Core.Configuration.LibraryView.List), "main-list-dark");
 
     [AvaloniaFact]
     public void Main_window_light() => Save(Main(ThemeVariant.Light), "main-light");

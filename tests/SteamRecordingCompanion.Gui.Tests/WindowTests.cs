@@ -81,6 +81,63 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_grid_is_the_default_and_the_choice_of_view_is_remembered()
+    {
+        var state = _library.State();
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle(window);
+        ListBox list = Find<ListBox>(window, "Clips");
+        Assert.True(Find<RadioButton>(window, "ViewGrid").IsChecked);
+        Assert.Contains("grid", list.Classes);
+        Assert.Equal(5, list.GetRealizedContainers().Count());
+        // Tiles carry no per-clip mode switch; that is in the right panel.
+        Assert.DoesNotContain(list.GetVisualDescendants().OfType<RadioButton>(), r => (string?)r.Content == "Highlights");
+
+        Find<RadioButton>(window, "ViewList").IsChecked = true;
+        Settle(window);
+        Assert.Contains("clips", list.Classes);
+        Assert.Equal(Core.Configuration.LibraryView.List, state.Settings.LibraryView);
+        Assert.Contains(list.GetVisualDescendants().OfType<RadioButton>(), r => (string?)r.Content == "Highlights");
+    }
+
+    [AvaloniaFact]
+    public void Ticking_a_tile_ticks_the_clip_and_clicking_it_selects_it()
+    {
+        MainWindow window = Open();
+        ListBox list = Find<ListBox>(window, "Clips");
+        CheckBox tick = list.ContainerFromIndex(3)!.GetVisualDescendants().OfType<CheckBox>().Single();
+        bool before = Rows(window)[3].IsChecked;
+        tick.IsChecked = !before;
+        Assert.Equal(!before, Rows(window)[3].IsChecked);
+
+        list.SelectedIndex = 4;
+        Settle(window);
+        Assert.Same(Rows(window)[4], list.SelectedItem);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(760, 3)]
+    [InlineData(1500, 6)]
+    [InlineData(300, 1)]
+    public void Tiles_fill_the_width_in_whole_columns_at_16_9(double width, int columns)
+    {
+        (double w, double h) = MainWindow.TileSize(width);
+        Assert.Equal(columns, (int)((width - 24) / w));
+        Assert.InRange((w - 8) / (h - 8), 16.0 / 9 - 0.02, 16.0 / 9 + 0.02);
+    }
+
+    [AvaloniaFact]
+    public void The_status_filter_counts_and_filters_and_one_game_needs_no_game_filter()
+    {
+        MainWindow window = Open();
+        ComboBox status = Find<ComboBox>(window, "StatusFilter");
+        Assert.False(Find<ComboBox>(window, "GameFilter").IsVisible);
+        Assert.Equal("All  ·  5", status.SelectedItem!.ToString());
+        Assert.Contains(status.Items.Cast<object>(), i => i.ToString() == "New  ·  5");
+    }
+
+    [AvaloniaFact]
     public void A_clean_install_asks_for_the_steam_recording_folder_instead_of_reporting_an_error()
     {
         // Nothing is guessed: both folders start empty and the app reads nothing until they are set.
@@ -202,7 +259,8 @@ public class WindowTests : IDisposable
     [AvaloniaFact]
     public void Each_row_has_its_own_whole_and_highlights_switch()
     {
-        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        // The list view: the grid keeps tiles clean and leaves the switch to the right panel.
+        MainWindow window = Open(s => { s.KillHighlightsOnly = false; s.LibraryView = Core.Configuration.LibraryView.List; });
         List<ClipRow> rows = Rows(window);
         ListBox list = Find<ListBox>(window, "Clips");
 

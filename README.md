@@ -78,11 +78,23 @@ the list, check on the right what each will become, then press the one button at
 `input → output`; click it to change either. Next to it are the log, Settings, and a ⋯ menu with
 *Reload clips* (F5) and *Fix timelines*.
 
-**List.** Each row shows Steam's thumbnail, the name the output will be given, a line with map,
-mode, best moment and when it was recorded, and its status as words: *New*, *Remuxed*,
-*Reel made*, *Uploaded*, *Pending upload*, *Output missing*. Processed clips are dimmed. The chips
-above the list filter by status and say how many clips each holds. Ticking is on the checkbox only;
-clicking a row selects it for the panel on the right.
+**Grid and list.** Clips open as a grid of 16:9 tiles, as in Steam's Recordings view: Steam's
+thumbnail stretched to fill the tile, the clip's length over a pair of scissors in the corner, and
+status badges (*Edited*, *Remuxed*, *Reel*, *Uploaded*, *Pending upload*, *Output missing*) on the
+image. The tile carries no name; click it and the panel on the right shows the name, details and
+what the clip will become. The checkbox appears on hover and stays on a ticked tile. Processed
+clips are dimmed rather than hidden.
+
+The toggle at the left of the toolbar switches to the list, one row per clip with its output name,
+map, mode, best moment, recording time, status and its own *Whole*/*Highlights* switch. The choice
+is remembered.
+
+![List view](docs/screenshots/main-list-dark.png)
+
+**Toolbar.** A status dropdown (*All*, *New*, *Remuxed*, *Reels made*, *Uploaded*, *Pending upload*,
+*Output missing*) filters the clips and says how many each holds; statuses no clip has are left
+out. A game dropdown joins it once the folder holds clips from more than one game. The bin button
+opens *Delete processed clips*.
 
 **Select** offers *Nothing*, *Recorded today*, *Recorded since last session*, *Everything shown*
 and *Invert*, applied to the rows on show. Which clips start ticked is set under Settings → Library
@@ -457,7 +469,7 @@ sign-in - and leaves the old folder where it was.
 ```
 src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
 src/SteamRecordingCompanion.Gui/     Avalonia window
-tests/                       Core: 553 tests; GUI: 39 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 553 tests; GUI: 45 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

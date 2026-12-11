@@ -9,6 +9,37 @@
     In the order the work is done: pick the source at the top, pick the clips on the left, see
     what each will become on the right, and press the one button at the bottom.
   -->
+  <Window.Resources>
+    <!-- The grid: one tile per clip, at the aspect it is exported at. Name and details are in the right panel. -->
+    <DataTemplate x:Key="TileTemplate" x:DataType="local:ClipRow">
+      <Border Classes="tile" Margin="4" CornerRadius="6" ClipToBounds="True" BorderThickness="2"
+              Background="{DynamicResource Raise}" Opacity="{Binding RowOpacity}">
+        <Panel>
+          <Image Source="{Binding Thumbnail}" Stretch="Fill" />
+          <CheckBox Classes="tick" IsChecked="{Binding IsChecked}" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Margin="6,4,0,0" MinWidth="0" />
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,6,0">
+            <Border Classes="pill onimage" IsVisible="{Binding IsEdited}"><TextBlock Text="Edited" Foreground="{DynamicResource Example}" /></Border>
+            <Border Classes="pill onimage" IsVisible="{Binding ShowRemuxed}"><TextBlock Text="Remuxed" Foreground="#D5DEEA" /></Border>
+            <Border Classes="pill onimage" IsVisible="{Binding ShowReel}"><TextBlock Text="Reel" Foreground="#FF9E8A" /></Border>
+            <Border Classes="pill onimage" IsVisible="{Binding ShowUploaded}"><TextBlock Text="Uploaded" Foreground="#7FE0A8" /></Border>
+            <Border Classes="pill onimage" IsVisible="{Binding ShowPending}"><TextBlock Text="Pending upload" Foreground="#D6B8F2" /></Border>
+            <Border Classes="pill onimage" IsVisible="{Binding ShowMissing}"><TextBlock Text="Output missing" Foreground="#F5CF6E" /></Border>
+          </StackPanel>
+          <Border Background="#B0000000" CornerRadius="4" Padding="5,1" Margin="6,0,0,6"
+                  HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                  IsVisible="{Binding LengthText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Path Data="M6,6 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 M6,14 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0 M8,7.5 L17,15 M8,12.5 L17,5"
+                    Stroke="#F0C45C" StrokeThickness="1.6" Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding LengthText}" FontSize="12" FontWeight="SemiBold" Foreground="#F0C45C" />
+            </StackPanel>
+          </Border>
+        </Panel>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
   <DockPanel>
 
     <!-- 1, 2: folders in the header. -->
@@ -112,9 +143,28 @@
       <!-- 3, 4, 5: the list. -->
       <DockPanel x:Name="ListPane">
         <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,8">
-          <Grid ColumnDefinitions="*,Auto">
-            <WrapPanel x:Name="Filters" Orientation="Horizontal" />
-            <Button x:Name="SelectButton" Grid.Column="1" Classes="quiet" VerticalAlignment="Top">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+            <Border Classes="seg" VerticalAlignment="Center" Margin="0,0,8,0">
+              <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="ViewGrid" Classes="seg" GroupName="view" ToolTip.Tip="Thumbnail grid">
+                  <Path Data="M2,2 H8 V8 H2 Z M12,2 H18 V8 H12 Z M2,12 H8 V18 H2 Z M12,12 H18 V18 H12 Z"
+                        Stroke="{DynamicResource Ink}" StrokeThickness="1.6" Width="14" Height="14" Stretch="Uniform" />
+                </RadioButton>
+                <RadioButton x:Name="ViewList" Classes="seg" GroupName="view" ToolTip.Tip="List">
+                  <Path Data="M2,4 H18 M2,10 H18 M2,16 H18"
+                        Stroke="{DynamicResource Ink}" StrokeThickness="1.6" StrokeLineCap="Round" Width="14" Height="14" Stretch="Uniform" />
+                </RadioButton>
+              </StackPanel>
+            </Border>
+            <ComboBox x:Name="GameFilter" Grid.Column="1" MinWidth="150" Margin="0,0,8,0" VerticalAlignment="Center"
+                      ToolTip.Tip="Which game's clips are shown." />
+            <ComboBox x:Name="StatusFilter" Grid.Column="2" MinWidth="170" VerticalAlignment="Center"
+                      ToolTip.Tip="Which clips are shown, by what has been done with them." />
+            <Button x:Name="CleanupButton" Grid.Column="4" Classes="quiet icon" Margin="0,0,6,0"
+                    ToolTip.Tip="Delete processed clips...">
+              <Path Classes="glyph" Data="M3,5 H17 M8,5 V3 H12 V5 M5,5 L6,17 H14 L15,5 M8.5,8 V14 M11.5,8 V14" />
+            </Button>
+            <Button x:Name="SelectButton" Grid.Column="5" Classes="quiet" VerticalAlignment="Center">
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock x:Name="SelectText" Text="Select" />
                 <Path Classes="glyph" Data="M5,8 L10,13 L15,8" Width="10" Height="10" />

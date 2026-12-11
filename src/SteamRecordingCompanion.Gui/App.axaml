@@ -273,6 +273,40 @@
       <Setter Property="Background" Value="{DynamicResource RowSelected}" />
     </Style>
 
+    <!-- The clip grid: tiles instead of rows, the selected one outlined. -->
+    <Style Selector="ListBox.grid > ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.grid > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.grid > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.tile">
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover Border.tile">
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.tile">
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+    </Style>
+    <!-- The tick shows on hover, and stays once ticked. -->
+    <Style Selector="CheckBox.tick">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover CheckBox.tick">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="CheckBox.tick:checked">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Border.pill.onimage">
+      <Setter Property="Background" Value="#C80B1522" />
+    </Style>
+
     <!-- Settings sidebar. -->
     <Style Selector="ListBox.nav">
       <Setter Property="Background" Value="Transparent" />
