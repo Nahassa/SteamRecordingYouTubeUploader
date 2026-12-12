@@ -145,8 +145,6 @@ public class HighlightNamingTests : IDisposable
         {
             InputFolder = _root,
             OutputFolder = _output,
-            ClipSource = ClipSource.SteamClips,
-            MoveProcessedFiles = false,
             SkipAlreadyProcessed = false,
             EnableYouTubeUpload = true,
             GameNames = new Dictionary<string, string> { ["730"] = "CS2" },
@@ -240,8 +238,6 @@ public class HighlightNamingTests : IDisposable
         {
             InputFolder = _root,
             OutputFolder = _output,
-            ClipSource = ClipSource.SteamClips,
-            MoveProcessedFiles = false,
             SkipAlreadyProcessed = false,
             EnableYouTubeUpload = false,
             ClipFileNameTemplate = "{map} whole",
@@ -276,8 +272,6 @@ public class HighlightNamingTests : IDisposable
         {
             InputFolder = _root,
             OutputFolder = _output,
-            ClipSource = ClipSource.SteamClips,
-            MoveProcessedFiles = false,
             SkipAlreadyProcessed = false,
             EnableYouTubeUpload = false,
             ClipFileNameTemplate = "{map} whole",

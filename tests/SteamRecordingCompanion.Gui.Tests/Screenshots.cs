@@ -52,10 +52,10 @@ public class Screenshots : IDisposable
         }
     }
 
-    private MainWindow Main(ThemeVariant theme)
+    private MainWindow Main(ThemeVariant theme, Core.Configuration.LibraryView view = Core.Configuration.LibraryView.Grid)
     {
         Application.Current!.RequestedThemeVariant = theme;
-        var window = new MainWindow(_library.State(s => s.KillHighlightsOnly = true)) { Width = 1280, Height = 780 };
+        var window = new MainWindow(_library.State(s => { s.KillHighlightsOnly = true; s.LibraryView = view; })) { Width = 1280, Height = 780 };
         window.Show();
         Settle();
 
@@ -71,8 +71,46 @@ public class Screenshots : IDisposable
     [AvaloniaFact]
     public void Main_window_dark() => Save(Main(ThemeVariant.Dark), "main-dark");
 
+    /// <summary>The list view: one row per clip, with its own Whole/Highlights switch.</summary>
+    [AvaloniaFact]
+    public void Main_window_list_dark() => Save(Main(ThemeVariant.Dark, Core.Configuration.LibraryView.List), "main-list-dark");
+
     [AvaloniaFact]
     public void Main_window_light() => Save(Main(ThemeVariant.Light), "main-light");
+
+    /// <summary>An uploaded clip selected: the right panel links to its video.</summary>
+    [AvaloniaFact]
+    public void Main_window_uploaded_dark()
+    {
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+        AppState state = _library.State();
+        Core.Steam.ClipFolder dust = Core.Steam.ClipFolder.Discover(_library.Root)
+            .Single(c => File.ReadAllText(c.TimelinePath!).Contains("\"Dust II\"", StringComparison.Ordinal));
+        string output = Path.Combine(_library.Output, "Dust II.mp4");
+        File.WriteAllText(output, "video");
+        state.Processed.MarkRemuxed(dust.Manifest.Id, dust.FolderName, "CS2 - Dust II", output);
+        state.Processed.MarkUploaded(dust.Manifest.Id, "dQw4w9WgXcQ");
+
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle();
+        var list = window.FindControl<ListBox>("Clips")!;
+        list.SelectedItem = ((IEnumerable<ClipRow>)list.ItemsSource!).Single(r => r.Detail.StartsWith("Dust", StringComparison.Ordinal));
+        Save(window, "main-uploaded-dark");
+    }
+
+    /// <summary>A clean install: no folders set, so the list asks for the Steam recording folder.</summary>
+    [AvaloniaFact]
+    public void Main_window_first_run_dark()
+    {
+        Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+        var window = new MainWindow(_library.State(s => { s.InputFolder = string.Empty; s.OutputFolder = string.Empty; }))
+        {
+            Width = 1280, Height = 780,
+        };
+        window.Show();
+        Save(window, "main-first-run-dark");
+    }
 
     /// <summary>
     /// A match reel being edited: zoomed in on a fight, the fight dropped (dashed), and a section

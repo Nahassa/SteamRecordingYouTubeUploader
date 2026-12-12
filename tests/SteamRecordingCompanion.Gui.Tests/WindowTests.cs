@@ -55,6 +55,124 @@ public class WindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void An_uploaded_clip_shows_its_youtube_link_and_a_new_one_does_not()
+    {
+        var state = _library.State();
+        ClipFolder dust = ClipFolder.Discover(_library.Root)
+            .Single(c => File.ReadAllText(c.TimelinePath!).Contains("\"Dust II\"", StringComparison.Ordinal));
+        string output = Path.Combine(_library.Output, "Dust II.mp4");
+        File.WriteAllText(output, "video");
+        state.Processed.MarkRemuxed(dust.Manifest.Id, dust.FolderName, "CS2 - Dust II", output);
+        state.Processed.MarkUploaded(dust.Manifest.Id, "dQw4w9WgXcQ");
+
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle(window);
+        ListBox list = Find<ListBox>(window, "Clips");
+
+        list.SelectedItem = Rows(window).Single(r => r.Detail.StartsWith("Dust", StringComparison.Ordinal));
+        Settle(window);
+        Assert.True(Find<StackPanel>(window, "YouTubePanel").IsVisible);
+        Assert.Equal("https://www.youtube.com/watch?v=dQw4w9WgXcQ", Find<SelectableTextBlock>(window, "YouTubeLink").Text);
+
+        list.SelectedItem = Rows(window).Single(r => r.Detail.StartsWith("Nuke", StringComparison.Ordinal));
+        Settle(window);
+        Assert.False(Find<StackPanel>(window, "YouTubePanel").IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void The_grid_is_the_default_and_the_choice_of_view_is_remembered()
+    {
+        var state = _library.State();
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle(window);
+        ListBox list = Find<ListBox>(window, "Clips");
+        Assert.True(Find<RadioButton>(window, "ViewGrid").IsChecked);
+        Assert.Contains("grid", list.Classes);
+        Assert.Equal(5, list.GetRealizedContainers().Count());
+        // Tiles carry no per-clip mode switch; that is in the right panel.
+        Assert.DoesNotContain(list.GetVisualDescendants().OfType<RadioButton>(), r => (string?)r.Content == "Highlights");
+
+        Find<RadioButton>(window, "ViewList").IsChecked = true;
+        Settle(window);
+        Assert.Contains("clips", list.Classes);
+        Assert.Equal(Core.Configuration.LibraryView.List, state.Settings.LibraryView);
+        Assert.Contains(list.GetVisualDescendants().OfType<RadioButton>(), r => (string?)r.Content == "Highlights");
+    }
+
+    [AvaloniaFact]
+    public void Ticking_a_tile_ticks_the_clip_and_clicking_it_selects_it()
+    {
+        MainWindow window = Open();
+        ListBox list = Find<ListBox>(window, "Clips");
+        CheckBox tick = list.ContainerFromIndex(3)!.GetVisualDescendants().OfType<CheckBox>().Single();
+        bool before = Rows(window)[3].IsChecked;
+        tick.IsChecked = !before;
+        Assert.Equal(!before, Rows(window)[3].IsChecked);
+
+        list.SelectedIndex = 4;
+        Settle(window);
+        Assert.Same(Rows(window)[4], list.SelectedItem);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(760, 3)]
+    [InlineData(1500, 6)]
+    [InlineData(300, 1)]
+    public void Tiles_fill_the_width_in_whole_columns_at_16_9(double width, int columns)
+    {
+        (double w, double h) = MainWindow.TileSize(width);
+        Assert.Equal(columns, (int)((width - 24) / w));
+        Assert.InRange((w - 8) / (h - 8), 16.0 / 9 - 0.02, 16.0 / 9 + 0.02);
+    }
+
+    [AvaloniaFact]
+    public void The_status_filter_counts_and_filters_and_one_game_needs_no_game_filter()
+    {
+        MainWindow window = Open();
+        ComboBox status = Find<ComboBox>(window, "StatusFilter");
+        Assert.False(Find<ComboBox>(window, "GameFilter").IsVisible);
+        Assert.Equal("All  ·  5", status.SelectedItem!.ToString());
+        Assert.Contains(status.Items.Cast<object>(), i => i.ToString() == "New  ·  5");
+    }
+
+    [AvaloniaFact]
+    public void A_clean_install_asks_for_the_steam_recording_folder_instead_of_reporting_an_error()
+    {
+        // Nothing is guessed: both folders start empty and the app reads nothing until they are set.
+        MainWindow window = Open(s => { s.InputFolder = string.Empty; s.OutputFolder = string.Empty; });
+
+        Assert.Empty(Rows(window));
+        Assert.True(Find<StackPanel>(window, "EmptyState").IsVisible);
+        Assert.True(Find<Button>(window, "EmptySettings").IsVisible);
+        Assert.Contains("Steam recording folder", Find<TextBlock>(window, "EmptyText").Text);
+        Assert.Equal("not set  →  not set", Find<TextBlock>(window, "FolderText").Text);
+    }
+
+    [AvaloniaFact]
+    public void A_blank_folder_is_not_set()
+    {
+        Assert.Equal(MainWindow.LibraryState.NotSet, MainWindow.LibraryStateOf(""));
+        Assert.Equal(MainWindow.LibraryState.NotSet, MainWindow.LibraryStateOf("   "));
+    }
+
+    [AvaloniaFact]
+    public void Folders_that_are_missing_empty_or_hold_clips_are_told_apart()
+    {
+        Assert.Equal(MainWindow.LibraryState.Missing, MainWindow.LibraryStateOf(Path.Combine(_library.Root, "nowhere")));
+        Assert.Equal(MainWindow.LibraryState.NoClips, MainWindow.LibraryStateOf(_library.Output));
+        Assert.Equal(MainWindow.LibraryState.Ready, MainWindow.LibraryStateOf(_library.Root));
+    }
+
+    [AvaloniaFact]
+    public void With_clips_listed_the_empty_state_is_hidden()
+    {
+        MainWindow window = Open();
+        Assert.False(Find<StackPanel>(window, "EmptyState").IsVisible);
+    }
+
+    [AvaloniaFact]
     public void Lists_every_clip_newest_first_and_ticks_those_since_last_session()
     {
         MainWindow window = Open();
@@ -141,7 +259,8 @@ public class WindowTests : IDisposable
     [AvaloniaFact]
     public void Each_row_has_its_own_whole_and_highlights_switch()
     {
-        MainWindow window = Open(s => s.KillHighlightsOnly = false);
+        // The list view: the grid keeps tiles clean and leaves the switch to the right panel.
+        MainWindow window = Open(s => { s.KillHighlightsOnly = false; s.LibraryView = Core.Configuration.LibraryView.List; });
         List<ClipRow> rows = Rows(window);
         ListBox list = Find<ListBox>(window, "Clips");
 
@@ -474,6 +593,42 @@ public class WindowTests : IDisposable
         Assert.Equal("CS2 on Inferno", Find<TextBlock>(window, "HighlightsTitleExample").Text);
         Assert.True(Find<StackPanel>(window, "NamingPage").IsVisible);
         Assert.False(Find<StackPanel>(window, "LibraryPage").IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void A_fixed_startup_view_wins_over_the_last_one_used_and_the_toggle_still_records()
+    {
+        var state = _library.State(s =>
+        {
+            s.StartupView = Core.Configuration.StartupView.List;
+            s.LibraryView = Core.Configuration.LibraryView.Grid;
+        });
+        var window = new MainWindow(state) { Width = 1280, Height = 780 };
+        window.Show();
+        Settle(window);
+        Assert.True(Find<RadioButton>(window, "ViewList").IsChecked);
+        Assert.Contains("clips", Find<ListBox>(window, "Clips").Classes);
+        // Opening in the fixed view does not count as using it.
+        Assert.Equal(Core.Configuration.LibraryView.Grid, state.Settings.LibraryView);
+
+        Find<RadioButton>(window, "ViewGrid").IsChecked = true;
+        Settle(window);
+        Assert.Equal(Core.Configuration.LibraryView.Grid, state.Settings.LibraryView);
+        Assert.Equal(Core.Configuration.StartupView.List, state.Settings.StartupView);
+    }
+
+    [AvaloniaFact]
+    public void Settings_saves_the_startup_view()
+    {
+        var settings = new Core.Configuration.AppSettings();
+        var window = new SettingsWindow(settings, null, SettingsPage.Library);
+        window.Show();
+        ComboBox box = Find<ComboBox>(window, "StartupViewBox");
+        Assert.Equal(SettingsWindow.LastUsedViewLabel, box.SelectedItem);
+
+        box.SelectedItem = SettingsWindow.GridViewLabel;
+        Find<Button>(window, "OkButton").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(Core.Configuration.StartupView.Grid, settings.StartupView);
     }
 
     [AvaloniaFact]

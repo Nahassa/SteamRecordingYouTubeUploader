@@ -36,13 +36,12 @@ against that build. It produces no artifact. The Linux SDK omits the
 WindowsDesktop targeting pack, so this is the only place the WinForms GUI is
 compiled at all, which is why it runs on every push despite packaging nothing.
 
-**`package` (windows-latest)** publishes both front ends as self-contained,
-single-file, ReadyToRun `win-x64` executables:
+**`package` (windows-latest)** publishes the app as a self-contained,
+single-file, ReadyToRun `win-x64` executable:
 
 | Project | Executable |
 |---|---|
 | `src/SteamRecordingCompanion.Gui` | `SteamRecordingCompanion-<version>-win-x64.exe` |
-| `src/SteamRecordingCompanion.Cli` | `sclip-<version>-win-x64.exe` |
 
 It runs only when a binary is actually wanted:
 
@@ -80,7 +79,7 @@ on a release and on a manual trigger produce something, so those always finish.
 
 From a run: **Actions** → the run → **Artifacts** → `SteamRecordingCompanion-<version>`.
 
-From a release: publishing a release uploads both executables to it as assets,
+From a release: publishing a release uploads the executable to it as assets,
 using the runner's own `gh` and the automatic `GITHUB_TOKEN`.
 
 ### Permissions

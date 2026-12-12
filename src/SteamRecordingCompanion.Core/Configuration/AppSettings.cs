@@ -16,12 +16,7 @@ public sealed class AppSettings
     /// <summary>Display aspect the output should present at, as "N:D". 16:9 gives the stretched look.</summary>
     public string TargetDisplayAspect { get; set; } = "16:9";
 
-    public bool MoveProcessedFiles { get; set; } = true;
     public bool FastStart { get; set; } = true;
-
-    /// <summary>Where clips are read from. See <see cref="Configuration.ClipSource"/>.</summary>
-    [JsonConverter(typeof(JsonStringEnumConverter))]
-    public ClipSource ClipSource { get; set; } = ClipSource.ExportedFiles;
 
     /// <summary>
     /// Clips shorter than this many seconds are included; a clip of exactly this length is not.
@@ -73,6 +68,22 @@ public sealed class AppSettings
     /// map they are the first thing in it, and they made every reel open on warmup footage.
     /// </summary>
     public bool HighlightIncludeWarmup { get; set; }
+
+    /// <summary>Whether the main window shows clips as a grid of tiles or as a list.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public LibraryView LibraryView { get; set; } = LibraryView.Grid;
+
+    /// <summary>Settings → Library → "Open clips in": a fixed view, or the last one used.</summary>
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public StartupView StartupView { get; set; } = StartupView.LastUsed;
+
+    /// <summary>The view the main window opens in, from <see cref="StartupView"/> and the last one used.</summary>
+    public LibraryView OpeningView() => StartupView switch
+    {
+        StartupView.Grid => LibraryView.Grid,
+        StartupView.List => LibraryView.List,
+        _ => LibraryView,
+    };
 
     /// <summary>"Kill highlights only" on the main window, remembered between sessions.</summary>
     public bool KillHighlightsOnly { get; set; }
@@ -179,7 +190,6 @@ public sealed class AppSettings
     public int SplitterDistance { get; set; }
 
     public bool EnableYouTubeUpload { get; set; }
-    public string YouTubeTitleTemplate { get; set; } = "{game} - {clip}";
     public string YouTubeDescriptionTemplate { get; set; } = "Recorded {recording_date}";
     public string YouTubeTags { get; set; } = "gaming,gameplay";
     public string YouTubePrivacyStatus { get; set; } = "private";

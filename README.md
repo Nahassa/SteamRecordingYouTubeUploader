@@ -1,9 +1,11 @@
 # Steam Recording Companion
 
-Turns Steam's 4:3 Counter-Strike recordings into stretched 16:9 clips **without
-re-encoding them**, then optionally uploads them to YouTube.
+A companion to Steam's game recording. It reads the clips Steam saves, cuts them down to the
+kills automatically or to pieces you mark by hand, saves pieces as new Steam clips, turns them
+into finished video files **without re-encoding**, uploads them to YouTube, and clears out the
+Steam clips it has already handled. Steam's own Export Clip step is not needed.
 
-If you play stretched — a 4:3 resolution scaled to fill a 16:9 monitor via the NVIDIA
+It started as a stretch fixer, and still is one: if you play stretched — a 4:3 resolution scaled to fill a 16:9 monitor via the NVIDIA
 Control Panel's "Full-screen" scaling — Steam records the game's native 4:3 framebuffer.
 The stretch happens at display scanout, after capture, so it is missing from the file.
 This tool puts it back.
@@ -39,29 +41,20 @@ range) and variable frame timing are preserved exactly.
 ## Requirements
 
 - Windows x64, .NET 10
-- `ffmpeg` and `ffprobe` on PATH, or passed with `--ffmpeg` / `--ffprobe`
+- `ffmpeg` and `ffprobe` on PATH
 
-## Two sources
+## Where clips come from
 
-**Source** on the main window chooses where clips come from.
+The app reads Steam's own clip folders under `<recording folder>/clips`: the clip goes straight
+from what Steam recorded to a finished file, with no export in between. Each folder carries a
+`clip.pb` locating it in the session timeline, which is what makes a real title possible - map,
+mode, round and kills, rather than whatever a file name says.
 
-**Exported video files** are the files Steam writes when you use its Export Clip button.
-Nothing links an export back to the recording it came from — the name Steam suggests is the
-moment you pressed Save, 25 minutes adrift from the clip's contents on one measured sample —
-so a title can only be built from the filename.
+Files already exported with Steam's Export Clip button are not read. Nothing links an export
+back to the recording it came from, so there is nothing to cut or name it by. The last release that still
+handled them stays on the releases page.
 
-**Steam clips** reads Steam's own clip folders under `<recording folder>/clips` and replaces
-the export step entirely: the clip goes straight from what Steam recorded to a finished file.
-Each folder carries a `clip.pb` locating it in the session timeline, which is what makes a
-real title possible.
-
-|                        | Exported files | Steam clips |
-|---|---|---|
-| Needs exporting first  | yes | no |
-| Knows map, mode, round | no | yes |
-| Titles from            | the filename | what actually happened |
-
-Point **Input** at your Steam recording folder, or at its `clips` subfolder; either works.
+Set **Steam recordings** in Settings → Library to the folder Steam records into (Steam → Settings → Game Recording), or to its `clips` subfolder; either works. Set **Finished videos** to where the results should go, outside Steam's folders. Both start empty, and the app reads nothing until they are set: it does not go looking for Steam on its own.
 
 Clips still at the full recording buffer are skipped, because an untouched clip spans whole
 rounds and has no single moment worth uploading. **Include clips shorter than** is that cut:
@@ -76,20 +69,33 @@ left alone instead of deleting clips there to avoid uploading the same highlight
 
 ## GUI
 
-The window runs top to bottom in the order you work: pick the source in the header, tick clips in
+The window runs top to bottom in the order you work: tick clips in
 the list, check on the right what each will become, then press the one button at the bottom.
 
 ![Main window](docs/screenshots/main-dark.png)
 
-**Header.** *Steam clips | Exported files* switches the source. The folder button shows
+**Header.** The folder button shows
 `input → output`; click it to change either. Next to it are the log, Settings, and a ⋯ menu with
 *Reload clips* (F5) and *Fix timelines*.
 
-**List.** Each row shows Steam's thumbnail, the name the output will be given, a line with map,
-mode, best moment and when it was recorded, and its status as words: *New*, *Remuxed*,
-*Reel made*, *Uploaded*, *Pending upload*, *Output missing*. Processed clips are dimmed. The chips
-above the list filter by status and say how many clips each holds. Ticking is on the checkbox only;
-clicking a row selects it for the panel on the right.
+**Grid and list.** Clips open as a grid of 16:9 tiles, as in Steam's Recordings view: Steam's
+thumbnail stretched to fill the tile, the clip's length over a pair of scissors in the corner, and
+status badges (*Edited*, *Remuxed*, *Reel*, *Uploaded*, *Pending upload*, *Output missing*) on the
+image. The tile carries no name; click it and the panel on the right shows the name, details and
+what the clip will become. The checkbox appears on hover and stays on a ticked tile. Processed
+clips are dimmed rather than hidden.
+
+The toggle at the left of the toolbar switches to the list, one row per clip with its output name,
+map, mode, best moment, recording time, status and its own *Whole*/*Highlights* switch. Settings → Library →
+**Open clips in** sets the view the app starts in: *The view used last* (the default), *Grid* or
+*List*. The toggle switches views at any time either way.
+
+![List view](docs/screenshots/main-list-dark.png)
+
+**Toolbar.** A status dropdown (*All*, *New*, *Remuxed*, *Reels made*, *Uploaded*, *Pending upload*,
+*Output missing*) filters the clips and says how many each holds; statuses no clip has are left
+out. A game dropdown joins it once the folder holds clips from more than one game. The bin button
+opens *Delete processed clips*.
 
 **Select** offers *Nothing*, *Recorded today*, *Recorded since last session*, *Everything shown*
 and *Invert*, applied to the rows on show. Which clips start ticked is set under Settings → Library
@@ -107,8 +113,7 @@ A clip already remuxed or uploaded is never ticked for you.
 the same switch under *This clip becomes* beside the preview for the selected clip. One run can
 cut a whole-map clip into a reel and remux a short clip of a single moment as it is. The *All
 ticked: Whole clip | Kill highlights* switch at the bottom sets every ticked clip at once, shows
-*Mixed* when they differ, and is remembered as the mode new matches start in. Exported
-files are always whole.
+*Mixed* when they differ, and is remembered as the mode new matches start in.
 
 What a clip starts as depends on its length against Steam's recording buffer, which is a Steam
 setting and so a setting here too: *List clips shorter than* under Settings → Library, 120 seconds
@@ -121,7 +126,10 @@ kill highlights* under Settings → Highlights to have unedited clips follow the
 **Right panel.** The preview shows the clip at its display aspect. *This clip becomes* gives
 the file name and YouTube title for the clip's current mode, from the same code the run uses. Edit
 the **Name** box (F2 jumps there) to name a clip yourself; that name is used for the file and the
-title alike, survives restarts, and **Reset** puts the generated one back. *What gets kept* draws
+title alike, survives restarts, and **Reset** puts the generated one back. Once a clip is
+uploaded, *On YouTube* shows the link to its video with **Open** (in your browser) and **Copy link**;
+every clip in a compilation links to the same video. The link is built from the video id kept in
+the processed log, so it also appears for clips uploaded earlier, as long as an id was recorded. *What gets kept* draws
 the clip as a strip: the match along the bottom, each fight as a tick, and the stretches a reel
 keeps shaded. It redraws as you change min kills, intro and outro, so you see what a reel will hold
 before running it. It is an estimate that assumes Steam's three-second chunks; the cut itself reads
@@ -137,17 +145,15 @@ window follows Windows' light or dark setting.
 Set a game's name under Settings → Naming → Game names, as `730 = CS2`, one per line. A clip folder
 identifies its game only by app id, so without an entry an unrecognised game is called "App 440".
 
-Steam clips stay where they are written; the processed log records which were uploaded, and the
-clip list shows it. Exported video files are tracked by folder instead: originals move to
-`<input>/processed/`, and if YouTube upload is on, uploaded files move to `<output>/uploaded/`.
+Finished files stay where they are written; the processed log records which were uploaded, and the
+clip list shows it.
 Steam's own clip folders are only ever read; nothing is written back into them.
 
 ### Stitching clips together
 
 Turn on **Join into one video** and the ticked clips become a single compilation instead of one
 file each. Reels and whole clips are joined separately: a run with both makes one joined reel and
-one joined video. It works from either source: Steam clips are remuxed into parts first, exported files
-go straight in. Clips are ordered oldest first, and the description gets a timestamp per clip —
+one joined video. Each clip is remuxed into a part first. Clips are ordered oldest first, and the description gets a timestamp per clip —
 which YouTube shows as chapters when there are at least three and each runs 10 seconds or more.
 
 The join is still lossless. The DASH chunks cannot simply be concatenated across clips — each
@@ -166,8 +172,7 @@ The switch is deliberately not saved: it resets each time the app starts.
 ### Kill highlights
 
 Set a clip to **Highlights** and it is cut down to the fights in it, dropping everything between
-them. Steam clips only — the kill times come out of the clip's timeline, and an exported file does
-not have one.
+them. The kill times come out of the clip's timeline.
 
 **A short clip is one moment, so it is cut as one.** A clip no longer than the buffer (the same Library setting) counts every
 kill and has no intro or outro, whatever the run panel says; those boxes are for whole matches and
@@ -337,26 +342,6 @@ clip to two fights and joining them gives 360 packets, 360 frames, monotonic tim
 video payload md5 of `bbfeb9cb94f6236423a78e01992eed3d` — identical to the two chunks' payloads
 concatenated.
 
-## CLI
-
-```
-sclip remux --in D:\rec --out D:\out [--aspect 16:9] [--keep-originals]
-sclip run   --in D:\rec --out D:\out --upload [--privacy unlisted]
-sclip upload --in D:\out [--privacy unlisted]
-sclip probe --in clip.mp4
-sclip fix-timelines --in D:\rec
-```
-
-`sclip probe` reports what a file actually is:
-
-```
-video           hevc 1280x960 yuvj420p
-sample aspect   1:1
-display aspect  4:3
-colour range    pc (full)
-streams         2 (1 audio)
-```
-
 ## YouTube
 
 Templates accept `{game}`, `{clip}`, `{recording_date}`, `{recording_time}`, `{filename}`,
@@ -472,7 +457,7 @@ floor came from a bare-resample figure with no encoder in it, leaving a hundredt
 entire encode. FFmpeg's warning now invalidates the measurement instead of being ignored.
 
 Upscaling applies to Steam clips uploaded through the GUI — single clips, compilations and
-highlights reels alike. The CLI's exported-file path uploads verbatim.
+highlights reels alike.
 
 OAuth setup is in [docs/YOUTUBE_SETUP.md](docs/YOUTUBE_SETUP.md). Credentials, tokens and
 settings live in `%APPDATA%\SteamRecordingCompanion`. The app was called Steam Clip Remuxer
@@ -484,9 +469,8 @@ sign-in - and leaves the old folder where it was.
 
 ```
 src/SteamRecordingCompanion.Core/    net10.0, no UI reference - the whole pipeline
-src/SteamRecordingCompanion.Cli/     sclip
 src/SteamRecordingCompanion.Gui/     Avalonia window
-tests/                       Core: 577 tests; GUI: 29 headless tests. No ffmpeg or GPU needed
+tests/                       Core: 558 tests; GUI: 48 headless tests. No ffmpeg or GPU needed
 ```
 
 `Core/Steam/` reads what Steam writes beside a clip: `clip.pb` through a small protobuf

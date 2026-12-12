@@ -28,8 +28,11 @@ public sealed record UploadRequest
 
 public sealed record UploadResult(bool Success, string? VideoId, string? VideoUrl, string? Error)
 {
-    public static UploadResult Ok(string id) =>
-        new(true, id, $"https://www.youtube.com/watch?v={id}", null);
+    public static UploadResult Ok(string id) => new(true, id, UrlFor(id), null);
+
+    /// <summary>The watch page of a video. The id is escaped, so a damaged log cannot make it point elsewhere.</summary>
+    public static string UrlFor(string videoId) =>
+        "https://www.youtube.com/watch?v=" + Uri.EscapeDataString(videoId);
 
     public static UploadResult Failed(string error) => new(false, null, null, error);
 }

@@ -58,7 +58,6 @@ public sealed class SampleLibrary : IDisposable
         {
             InputFolder = Root,
             OutputFolder = Output,
-            ClipSource = ClipSource.SteamClips,
             IncludeLongClips = true,
             LaunchSelection = LaunchSelection.SinceLastSession,
             LastSessionEndedAt = new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero),

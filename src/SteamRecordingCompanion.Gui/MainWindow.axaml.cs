@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
@@ -29,7 +30,6 @@ public sealed partial class MainWindow : Window
 
     private readonly ProcessRunner _runner = new();
     private readonly MediaProbe _probe;
-    private readonly ThumbnailExtractor _thumbnails;
     private readonly ChunkFrames _chunkFrames;
     private readonly ClipSaver _saver;
     private readonly ClipRemuxService _remux;
@@ -46,7 +46,6 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Where "Play selected piece" writes; emptied when the window closes.</summary>
     private static readonly string PlayFolder = Path.Combine(Path.GetTempPath(), "SteamRecordingCompanion-play");
-    private readonly BatchService _batch;
     private readonly ClipBatchService _clipBatch;
     private readonly YouTubeClient _youtube = new();
     private readonly LogWindow _log = new();
@@ -57,8 +56,11 @@ public sealed partial class MainWindow : Window
     /// <summary>The rows on show, which is what the list binds to.</summary>
     private readonly ObservableCollection<ClipRow> _shown = new();
 
-    private readonly Dictionary<ClipFilter, RadioButton> _chips = new();
     private ClipFilter _filter = ClipFilter.All;
+    private string? _game;
+    private IDataTemplate? _rowTemplate;
+    private ITemplate<Panel?>? _rowPanel;
+    private WrapPanel? _tilePanel;
 
     /// <summary>
     /// When the app was closed last time, read once at startup. The setting is overwritten on
@@ -76,7 +78,6 @@ public sealed partial class MainWindow : Window
     private bool _syncing;
 
     /// <summary>Guards against a slow preview of one clip landing after another was selected.</summary>
-    private int _previewVersion;
 
     // Required by the XAML loader's designer; the app always passes its state.
     public MainWindow() : this(AppState.Load()) { }
@@ -90,7 +91,6 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
 
         _probe = new MediaProbe(_runner);
-        _thumbnails = new ThumbnailExtractor(_runner);
         _chunkFrames = new ChunkFrames(_runner);
         _saver = new ClipSaver(_chunkFrames);
 
@@ -99,7 +99,6 @@ public sealed partial class MainWindow : Window
         _highlights = new ClipHighlightService(_runner, _probe, new VideoStreamHasher(_runner), log);
 
         var stitch = new ClipStitchService(_runner, _probe, log);
-        _batch = new BatchService(new RemuxService(_probe, _runner, new VideoStreamHasher(_runner), log), stitch, log);
 
         // Capability is probed once per session and cached, so a machine without the hardware
         // pays for one trial encode of nothing rather than one per upload.
@@ -116,7 +115,6 @@ public sealed partial class MainWindow : Window
 
         foreach (string warning in _state.LoadWarnings) Log(LogLevel.Warning, warning);
 
-        BuildFilters();
         Wire();
         RestoreGeometry();
         Restore();
@@ -131,15 +129,35 @@ public sealed partial class MainWindow : Window
         Clips.ItemsSource = _shown;
         Clips.SelectionChanged += (_, _) => ShowSelected();
 
-        SourceSteam.IsCheckedChanged += (_, _) => { if (SourceSteam.IsChecked == true) ChangeSource(ClipSource.SteamClips); };
-        SourceExported.IsCheckedChanged += (_, _) => { if (SourceExported.IsChecked == true) ChangeSource(ClipSource.ExportedFiles); };
 
         FolderChip.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
         SettingsButton.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
+        EmptySettings.Click += async (_, _) => await OpenSettingsAsync(SettingsPage.Library);
+        OpenYouTube.Click += async (_, _) => await OpenYouTubeAsync();
+        CopyYouTube.Click += async (_, _) => await CopyYouTubeAsync();
         LogButton.Click += (_, _) => ShowLog();
         ReloadItem.Click += (_, _) => Reload(keepSelection: true);
         FixTimelinesItem.Click += async (_, _) => await FixTimelinesAsync();
         CleanupItem.Click += async (_, _) => await OpenCleanupAsync();
+        CleanupButton.Click += async (_, _) => await OpenCleanupAsync();
+
+        _rowTemplate = Clips.ItemTemplate;
+        _rowPanel = Clips.ItemsPanel;
+        ViewGrid.IsCheckedChanged += (_, _) => { if (ViewGrid.IsChecked == true) SetView(grid: true); };
+        ViewList.IsCheckedChanged += (_, _) => { if (ViewList.IsChecked == true) SetView(grid: false); };
+        Clips.SizeChanged += (_, _) => SizeTiles();
+        StatusFilter.SelectionChanged += (_, _) =>
+        {
+            if (_syncing || StatusFilter.SelectedItem is not FilterItem item || item.Filter == _filter) return;
+            _filter = item.Filter;
+            ApplyFilter();
+        };
+        GameFilter.SelectionChanged += (_, _) =>
+        {
+            if (_syncing || GameFilter.SelectedItem is not GameItem item || item.Game == _game) return;
+            _game = item.Game;
+            ApplyFilter();
+        };
 
         SelectNone.Click += (_, _) => SelectWhere(_ => false);
         SelectToday.Click += (_, _) => SelectWhere(row => Rule(LaunchSelection.RecordedToday, row));
@@ -225,27 +243,16 @@ public sealed partial class MainWindow : Window
         };
     }
 
-    private void BuildFilters()
+    private static string GameOf(ClipRow row) => row.Listing?.GameName ?? string.Empty;
+
+    private sealed record FilterItem(ClipFilter Filter, string Label, int Count)
     {
-        foreach (ClipFilter filter in Enum.GetValues<ClipFilter>())
-        {
-            var chip = new RadioButton
-            {
-                Classes = { "chip" },
-                GroupName = "filter",
-                Margin = new Thickness(0, 0, 6, 6),
-                IsChecked = filter == ClipFilter.All,
-            };
-            ClipFilter captured = filter;
-            chip.IsCheckedChanged += (_, _) =>
-            {
-                if (chip.IsChecked != true || _filter == captured) return;
-                _filter = captured;
-                ApplyFilter();
-            };
-            _chips[filter] = chip;
-            Filters.Children.Add(chip);
-        }
+        public override string ToString() => $"{Label}  ·  {Count.ToString(CultureInfo.InvariantCulture)}";
+    }
+
+    private sealed record GameItem(string? Game, string Label)
+    {
+        public override string ToString() => Label;
     }
 
     private static string FilterLabel(ClipFilter filter) => filter switch
@@ -281,10 +288,12 @@ public sealed partial class MainWindow : Window
         _syncing = true;
         try
         {
-            SourceSteam.IsChecked = Settings.ClipSource == ClipSource.SteamClips;
-            SourceExported.IsChecked = Settings.ClipSource == ClipSource.ExportedFiles;
             Upload.IsChecked = Settings.EnableYouTubeUpload;
             StopBeforeDeaths.IsChecked = Settings.StopBeforeDeaths;
+            // The toggle still records the last view used; "Open clips in" may override it here.
+            LibraryView opening = Settings.OpeningView();
+            ViewGrid.IsChecked = opening != LibraryView.List;
+            ViewList.IsChecked = opening == LibraryView.List;
             ApplyCuttingDefaults();
         }
         finally
@@ -293,7 +302,65 @@ public sealed partial class MainWindow : Window
         }
 
         UpdateFolderText();
+        SetView(ViewList.IsChecked != true, remember: false);
         Reload(keepSelection: false);
+    }
+
+    // ---------------------------------------------------------------- grid and list
+
+    /// <summary>
+    /// Shows the clips as a grid of tiles, as Steam's own Recordings view does, or as the list.
+    /// The same ListBox either way, so selection, ticks and every handler stay as they are.
+    /// </summary>
+    private void SetView(bool grid, bool remember = true)
+    {
+        Clips.Classes.Set("grid", grid);
+        Clips.Classes.Set("clips", !grid);
+        if (grid)
+        {
+            Clips.ItemTemplate = (IDataTemplate)Resources["TileTemplate"]!;
+            Clips.ItemsPanel = new FuncTemplate<Panel?>(() => _tilePanel = new WrapPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                Margin = new Thickness(TileGutter, TileGutter, 0, TileGutter),
+            });
+        }
+        else
+        {
+            Clips.ItemTemplate = _rowTemplate;
+            Clips.ItemsPanel = _rowPanel!;
+            _tilePanel = null;
+        }
+        ScrollViewer.SetHorizontalScrollBarVisibility(Clips, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
+        SizeTiles();
+
+        if (!remember || _syncing) return;
+        Settings.LibraryView = grid ? LibraryView.Grid : LibraryView.List;
+        Persist();
+    }
+
+    private const double TileGutter = 6;
+    private const double TileMinWidth = 230;
+
+    /// <summary>
+    /// Fills the width with whole tiles: as many columns as fit at the minimum width, each then
+    /// widened to share what is left, and every tile 16:9 - the shape the clip is exported at.
+    /// </summary>
+    private void SizeTiles()
+    {
+        if (_tilePanel is null) return;
+        (double width, double height) = TileSize(Clips.Bounds.Width);
+        _tilePanel.ItemWidth = width;
+        _tilePanel.ItemHeight = height;
+    }
+
+    internal static (double Width, double Height) TileSize(double available)
+    {
+        // The scrollbar overlays rather than takes space, but leave it room so tiles are not under it.
+        double usable = Math.Max(TileMinWidth, available - 2 * TileGutter - 12);
+        int columns = Math.Max(1, (int)(usable / TileMinWidth));
+        double width = Math.Floor(usable / columns);
+        return (width, Math.Round((width - 8) * 9 / 16 + 8));
     }
 
     /// <summary>
@@ -310,14 +377,9 @@ public sealed partial class MainWindow : Window
         _syncing = was;
     }
 
-    /// <summary>
-    /// The mode and "stop before deaths" are remembered between sessions. Only while Steam clips
-    /// are the source: exported files cannot be cut, and saving that would lose the choice.
-    /// </summary>
+    /// <summary>The mode and "stop before deaths" are remembered between sessions.</summary>
     private void RememberRunChoices()
     {
-        if (Settings.ClipSource != ClipSource.SteamClips) return;
-
         Settings.KillHighlightsOnly = _defaultMode == ClipMode.Highlights;
         Settings.StopBeforeDeaths = StopBeforeDeaths.IsChecked == true;
     }
@@ -335,7 +397,10 @@ public sealed partial class MainWindow : Window
         }
 
         FolderText.Text = $"{Short(Settings.InputFolder)}  →  {Short(Settings.OutputFolder)}";
-        ToolTip.SetTip(FolderChip, $"Input: {Settings.InputFolder}\nOutput: {Settings.OutputFolder}\n\nClick to change them.");
+        ToolTip.SetTip(FolderChip,
+            $"Steam recordings: {Or(Settings.InputFolder)}\nFinished videos: {Or(Settings.OutputFolder)}\n\nClick to change them in Settings.");
+
+        static string Or(string path) => string.IsNullOrWhiteSpace(path) ? "not set" : path;
     }
 
     private void RestoreGeometry()
@@ -382,16 +447,6 @@ public sealed partial class MainWindow : Window
         Settings.SplitterDistance = (int)Split.ColumnDefinitions[0].ActualWidth;
     }
 
-    private void ChangeSource(ClipSource source)
-    {
-        if (_syncing || Settings.ClipSource == source) return;
-
-        RememberRunChoices();
-        Settings.ClipSource = source;
-        Persist();
-        Reload(keepSelection: false);
-    }
-
     // ---------------------------------------------------------------- the list
 
     private static string KeyOf(ClipRow row) => row.Listing?.Clip.Manifest.Id ?? row.Path;
@@ -412,17 +467,24 @@ public sealed partial class MainWindow : Window
         foreach (ClipRow row in _all) row.PropertyChanged -= OnRowChanged;
         _all.Clear();
 
-        if (!Directory.Exists(Settings.InputFolder))
+        _library = LibraryStateOf(Settings.InputFolder);
+        switch (_library)
         {
-            SetStatus("Input folder not found.");
-        }
-        else if (Settings.ClipSource == ClipSource.SteamClips)
-        {
-            LoadSteamClips();
-        }
-        else
-        {
-            LoadExportedFiles();
+            case LibraryState.NotSet:
+                SetStatus("Choose your Steam recording folder in Settings.");
+                break;
+            case LibraryState.Missing:
+                SetStatus("Steam recording folder not found.");
+                break;
+            case LibraryState.NoClips:
+                SetStatus("No Steam clips found in this folder.");
+                Log(LogLevel.Warning,
+                    $"No clip_* folders under '{Settings.InputFolder}'. Choose your Steam recording "
+                    + "folder (the one holding a 'clips' subfolder), or 'clips' itself.");
+                break;
+            default:
+                LoadSteamClips();
+                break;
         }
 
         foreach (ClipRow row in _all)
@@ -441,18 +503,20 @@ public sealed partial class MainWindow : Window
         LoadThumbnails();
     }
 
+    /// <summary>Why the list is empty before any clip is read, so the empty list can say what to do.</summary>
+    internal enum LibraryState { NotSet, Missing, NoClips, Ready }
+
+    private LibraryState _library = LibraryState.NotSet;
+
+    internal static LibraryState LibraryStateOf(string folder) =>
+        string.IsNullOrWhiteSpace(folder) ? LibraryState.NotSet
+        : !Directory.Exists(folder) ? LibraryState.Missing
+        : ClipFolder.ResolveClipsRoot(folder) is null ? LibraryState.NoClips
+        : LibraryState.Ready;
+
     private void LoadSteamClips()
     {
         var log = new DelegatePipelineLog(Log);
-
-        if (ClipFolder.ResolveClipsRoot(Settings.InputFolder) is null)
-        {
-            SetStatus("No Steam clips found in this folder.");
-            Log(LogLevel.Warning,
-                $"No clip_* folders under '{Settings.InputFolder}'. Point Input at your Steam "
-                + "recording folder (the one holding a 'clips' subfolder), or at 'clips' itself.");
-            return;
-        }
 
         IReadOnlyList<ClipListing> clips = ClipBatchService.FindClips(Settings, _state.Processed, _state.Names, log);
         DateTimeOffset now = DateTimeOffset.Now;
@@ -479,29 +543,6 @@ public sealed partial class MainWindow : Window
         SetStatus(done == 0
             ? $"{clips.Count} clip(s) found."
             : $"{clips.Count} clip(s) found, {done} already done.");
-    }
-
-    private void LoadExportedFiles()
-    {
-        IReadOnlyList<string> files = BatchService.FindRecordings(Settings.InputFolder);
-        DateTimeOffset now = DateTimeOffset.Now;
-
-        // An exported file carries no recording moment of its own, so its write time stands in.
-        foreach (string file in files)
-        {
-            var written = new DateTimeOffset(File.GetLastWriteTime(file));
-            double megabytes = new FileInfo(file).Length / 1048576.0;
-            _all.Add(new ClipRow
-            {
-                Path = file,
-                RecordedAt = written,
-                Detail = $"{written:yyyy-MM-dd HH:mm}  ·  {megabytes.ToString("0.#", CultureInfo.InvariantCulture)} MB",
-                IsChecked = LaunchSelectionRule.ShouldTick(
-                    Settings.LaunchSelection, unprocessed: true, written, now, _previousSessionEnd),
-            });
-        }
-
-        SetStatus($"{files.Count} clip(s) found.");
     }
 
     private static string DetailOf(ClipListing listing)
@@ -554,7 +595,8 @@ public sealed partial class MainWindow : Window
                 {
                     // Read the bytes rather than holding Steam's own file open.
                     using var stream = new MemoryStream(File.ReadAllBytes(path));
-                    return Bitmap.DecodeToWidth(stream, 144);
+                    // Wide enough for a grid tile; the list's thumbnail scales it down.
+                    return Bitmap.DecodeToWidth(stream, 400);
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
                 {
@@ -571,32 +613,51 @@ public sealed partial class MainWindow : Window
     {
         keepSelected ??= SelectedRow() is { } s ? KeyOf(s) : null;
 
-        foreach ((ClipFilter filter, RadioButton chip) in _chips)
-        {
-            int count = _all.Count(r => Passes(filter, r));
-            chip.Content = new StackPanel
-            {
-                Orientation = Avalonia.Layout.Orientation.Horizontal,
-                Spacing = 6,
-                Children =
-                {
-                    new TextBlock { Text = FilterLabel(filter) },
-                    new TextBlock { Text = count.ToString(CultureInfo.InvariantCulture), FontWeight = Avalonia.Media.FontWeight.SemiBold },
-                },
-            };
+        // Games first: the status counts are of the game being shown.
+        List<string> games = _all.Select(GameOf).Where(g => g.Length > 0).Distinct(StringComparer.Ordinal)
+            .OrderBy(g => g, StringComparer.CurrentCulture).ToList();
+        if (_game is not null && !games.Contains(_game, StringComparer.Ordinal)) _game = null;
+        List<ClipRow> ofGame = _all.Where(r => _game is null || GameOf(r) == _game).ToList();
+
+        var statuses = Enum.GetValues<ClipFilter>()
+            .Select(f => new FilterItem(f, FilterLabel(f), ofGame.Count(r => Passes(f, r))))
             // An empty filter is noise; the one that is on stays, so it can be turned off.
-            chip.IsVisible = filter == ClipFilter.All || count > 0 || filter == _filter;
+            .Where(i => i.Filter == ClipFilter.All || i.Count > 0 || i.Filter == _filter)
+            .ToList();
+
+        bool was = _syncing;
+        _syncing = true;
+        try
+        {
+            var gameItems = new List<GameItem> { new(null, "All games") };
+            gameItems.AddRange(games.Select(g => new GameItem(g, g)));
+            GameFilter.ItemsSource = gameItems;
+            GameFilter.SelectedItem = gameItems.First(i => i.Game == _game);
+            // One game is the usual case, and a choice of one is noise.
+            GameFilter.IsVisible = games.Count > 1;
+
+            StatusFilter.ItemsSource = statuses;
+            StatusFilter.SelectedItem = statuses.First(i => i.Filter == _filter);
+        }
+        finally
+        {
+            _syncing = was;
         }
 
         _shown.Clear();
-        foreach (ClipRow row in _all.Where(r => Passes(_filter, r))) _shown.Add(row);
+        foreach (ClipRow row in ofGame.Where(r => Passes(_filter, r))) _shown.Add(row);
 
         Clips.SelectedItem = _shown.FirstOrDefault(r => KeyOf(r) == keepSelected) ?? _shown.FirstOrDefault();
 
-        EmptyText.IsVisible = _shown.Count == 0;
-        EmptyText.Text = _all.Count == 0
-            ? "No clips here. Check the input folder (top right) and the source switch."
-            : "No clips match this filter.";
+        EmptyState.IsVisible = _shown.Count == 0;
+        EmptySettings.IsVisible = _all.Count == 0 && _library != LibraryState.Ready;
+        EmptyText.Text = _all.Count > 0 ? "No clips match this filter." : _library switch
+        {
+            LibraryState.NotSet => "Choose your Steam recording folder in Settings, and the clips Steam has saved are listed here.",
+            LibraryState.Missing => $"The Steam recording folder was not found:\n{Settings.InputFolder}",
+            LibraryState.NoClips => "There are no Steam clips in this folder. Choose the folder that holds 'clips', or 'clips' itself.",
+            _ => "No clips yet. Clips you save in Steam are listed here.",
+        };
 
         if (_all.Count > 0 && _shown.Count != _all.Count)
             SetStatus($"{_shown.Count} of {_all.Count} clip(s) shown.");
@@ -656,7 +717,6 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private void UpdateRunPanel()
     {
-        bool steam = Settings.ClipSource == ClipSource.SteamClips;
         List<ClipRow> ticked = Ticked();
         int reels = ticked.Count(r => r.Mode == ClipMode.Highlights);
         int whole = ticked.Count - reels;
@@ -664,10 +724,10 @@ public sealed partial class MainWindow : Window
         _syncing = true;
         try
         {
-            ModeHighlights.IsEnabled = steam && !_busy;
-            ModeWhole.IsEnabled = steam && !_busy;
+            ModeHighlights.IsEnabled = !_busy;
+            ModeWhole.IsEnabled = !_busy;
 
-            ClipMode? shown = ticked.Count == 0 ? (steam ? _defaultMode : ClipMode.Whole)
+            ClipMode? shown = ticked.Count == 0 ? _defaultMode
                 : reels == 0 ? ClipMode.Whole
                 : whole == 0 ? ClipMode.Highlights
                 : null;
@@ -682,7 +742,7 @@ public sealed partial class MainWindow : Window
             _syncing = false;
         }
 
-        CuttingOptions.IsVisible = steam && (reels > 0 || (ticked.Count == 0 && _defaultMode == ClipMode.Highlights));
+        CuttingOptions.IsVisible = reels > 0 || (ticked.Count == 0 && _defaultMode == ClipMode.Highlights);
         MatchOptions.IsVisible = reels == 0 || ticked.Any(r => r.Mode == ClipMode.Highlights && !ClipCut.IsShort(r.Length));
 
         SelectText.Text = ticked.Count == 0 ? "Select" : $"Select  ·  {ticked.Count} ticked";
@@ -777,7 +837,7 @@ public sealed partial class MainWindow : Window
     /// </summary>
     public CleanupWindow? OpenCleanup()
     {
-        if (Settings.ClipSource != ClipSource.SteamClips || !Directory.Exists(Settings.InputFolder))
+        if (!Directory.Exists(Settings.InputFolder))
             return null;
 
         var log = new DelegatePipelineLog((level, message) => Dispatcher.UIThread.Post(() => Log(level, message)));
@@ -898,13 +958,13 @@ public sealed partial class MainWindow : Window
 
     private void ShowSelected()
     {
-        int version = ++_previewVersion;
         ClipRow? row = SelectedRow();
 
         PreviewImage.Source = null;
         PreviewBadge.IsVisible = false;
         AspectRatio target = Settings.ParsedTargetAspect;
         PreviewFrame.Width = 900.0 * target.Numerator / target.Denominator;
+        PreviewFrame.IsVisible = row is not null;
 
         if (row is null)
         {
@@ -917,13 +977,7 @@ public sealed partial class MainWindow : Window
         OutputCard.IsVisible = true;
 
         if (row.Listing is { } listing)
-        {
             ShowSteamClip(row, listing, target);
-        }
-        else
-        {
-            _ = ShowExportedAsync(row, target, version);
-        }
     }
 
     private void ShowSteamClip(ClipRow row, ClipListing listing, AspectRatio target)
@@ -985,6 +1039,8 @@ public sealed partial class MainWindow : Window
             ? ClipBatchService.HighlightsTitleFor(listing, Settings, file)
             : ClipBatchService.ClipTitleFor(listing, Settings, file);
 
+        ShowYouTubeLink(listing.Status.YouTubeUrl);
+
         int others = Ticked().Count(r => r.Mode == row.Mode && !ReferenceEquals(r, row));
         JoinNote.IsVisible = Join.IsChecked == true && row.IsChecked && others > 0;
         JoinNote.Text = $"Joined with {others} other ticked {(reel ? "reel" : "clip")}{(others == 1 ? "" : "s")} into one video, "
@@ -993,46 +1049,27 @@ public sealed partial class MainWindow : Window
         RefreshTimeline();
     }
 
-    private async Task ShowExportedAsync(ClipRow row, AspectRatio target, int version)
+    // ---------------------------------------------------------------- YouTube link
+
+    private void ShowYouTubeLink(string? url)
     {
-        KeptCard.IsVisible = false;
-        NameBox.IsVisible = false;
-        ResetName.IsVisible = false;
-        OutputHeading.Text = "This file becomes  ·  the whole file";
-        InspectMode.IsVisible = false;
-        FileText.Text = Path.GetFileNameWithoutExtension(row.Path) + ".mp4";
-        TitleKey.IsVisible = TitleText.IsVisible = true;
-        TitleKey.Text = Settings.EnableYouTubeUpload ? "YouTube title" : "YouTube title (upload is off)";
-        TitleText.Text = TitleTemplate.Expand(
-            Settings.YouTubeTitleTemplate, FileText.Text, Settings.YouTubeTitleTimestamp, Settings.YouTubeRemoveTextPatterns);
-        JoinNote.IsVisible = false;
-        ClipInfo.Text = "Reading clip...";
+        YouTubePanel.IsVisible = url is not null;
+        YouTubeLink.Text = url ?? string.Empty;
+        CopyYouTubeText.Text = "Copy link";
+    }
 
-        try
-        {
-            row.Media ??= await _probe.ProbeAsync(row.Path);
-            if (version != _previewVersion) return;
-            SourceMedia media = row.Media;
+    private async Task OpenYouTubeAsync()
+    {
+        if (YouTubeLink.Text is not { Length: > 0 } url || GetTopLevel(this)?.Launcher is not { } launcher) return;
+        if (!await launcher.LaunchUriAsync(new Uri(url)))
+            Log(LogLevel.Warning, $"Could not open {url} in the browser.");
+    }
 
-            bool willStretch = media.DisplayAspect != target;
-            ClipInfo.Text =
-                $"{media.VideoCodec} {media.Width}x{media.Height}, stored aspect {media.DisplayAspect}, {media.Streams.Count} stream(s)."
-                + Environment.NewLine
-                + (willStretch ? $"Will be tagged {target}. " : $"Already {target}. ")
-                + "The video is copied, never re-encoded. Colour range "
-                + (media.ColorRange ?? "unspecified") + ", kept as it is.";
-
-            byte[] jpeg = await _thumbnails.ExtractAsync(media);
-            if (version != _previewVersion) return;
-            using var ms = new MemoryStream(jpeg);
-            PreviewImage.Source = new Bitmap(ms);
-        }
-        catch (Exception ex)
-        {
-            if (version != _previewVersion) return;
-            ClipInfo.Text = $"Could not read this clip: {ex.Message}";
-            Log(LogLevel.Warning, $"{Path.GetFileName(row.Path)}: {ex.Message}");
-        }
+    private async Task CopyYouTubeAsync()
+    {
+        if (YouTubeLink.Text is not { Length: > 0 } url || Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(url);
+        CopyYouTubeText.Text = "Copied";
     }
 
     /// <summary>Redraws what a reel of the selected clip keeps, from the boxes as they stand.</summary>
@@ -1146,15 +1183,9 @@ public sealed partial class MainWindow : Window
 
         bool join = Join.IsChecked == true;
 
-        if (Settings.ClipSource == ClipSource.ExportedFiles && join && ticked.Count < 2)
-        {
-            await Dialog.ShowAsync(this, "Not enough clips", "Tick at least two files to join them into one video.");
-            return;
-        }
-
         if (string.IsNullOrWhiteSpace(Settings.OutputFolder))
         {
-            await Dialog.ShowAsync(this, "Output folder required", "Choose where the results go first: the folder button at the top right.");
+            await Dialog.ShowAsync(this, "Finished videos folder required", "Choose where finished videos go first, in Settings: the folder button at the top right.");
             return;
         }
 
@@ -1182,22 +1213,12 @@ public sealed partial class MainWindow : Window
         {
             IReadOnlyList<ClipOutcome> outcomes;
 
-            if (Settings.ClipSource == ClipSource.SteamClips)
-            {
-                outcomes = await MixedRun.RunAsync(
-                    _clipBatch,
-                    ticked.Where(r => r.Mode == ClipMode.Highlights).Select(r => r.Listing!).ToList(),
-                    ticked.Where(r => r.Mode == ClipMode.Whole).Select(r => r.Listing!).ToList(),
-                    join, Settings, _state.Processed, WindowOptions(), youtube, progress, _cancellation.Token,
-                    OptionsFor, EditOf);
-            }
-            else
-            {
-                List<string> paths = ticked.Select(r => r.Path).ToList();
-                outcomes = join
-                    ? await _batch.RunStitchAsync(paths, Settings, youtube, progress, _cancellation.Token)
-                    : await _batch.RunAsync(paths, Settings, youtube, progress, _cancellation.Token);
-            }
+            outcomes = await MixedRun.RunAsync(
+                _clipBatch,
+                ticked.Where(r => r.Mode == ClipMode.Highlights).Select(r => r.Listing!).ToList(),
+                ticked.Where(r => r.Mode == ClipMode.Whole).Select(r => r.Listing!).ToList(),
+                join, Settings, _state.Processed, WindowOptions(), youtube, progress, _cancellation.Token,
+                OptionsFor, EditOf);
 
             int failed = outcomes.Count(o => !o.Succeeded);
             Reload(keepSelection: true);
@@ -1227,7 +1248,6 @@ public sealed partial class MainWindow : Window
         ListPane.IsEnabled = !busy;
         RunOptions.IsEnabled = !busy;
         Upload.IsEnabled = !busy;
-        SourceSteam.IsEnabled = SourceExported.IsEnabled = !busy;
         FolderChip.IsEnabled = SettingsButton.IsEnabled = MoreButton.IsEnabled = !busy;
         NameBox.IsEnabled = ResetName.IsEnabled = ResetSections.IsEnabled = !busy;
         Timeline.Editable = CutQuiet.IsEnabled = !busy;
@@ -1303,7 +1323,7 @@ public sealed partial class MainWindow : Window
     {
         if (!Directory.Exists(Settings.InputFolder))
         {
-            await Dialog.ShowAsync(this, "Input folder required", "Choose the input folder first.");
+            await Dialog.ShowAsync(this, "Steam recording folder required", "Choose your Steam recording folder in Settings first.");
             return;
         }
 

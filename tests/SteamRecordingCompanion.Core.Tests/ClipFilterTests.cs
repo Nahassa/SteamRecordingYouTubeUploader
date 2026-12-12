@@ -21,11 +21,60 @@ public class ClipFilterTests
     }
 
     [Fact]
-    public void Default_source_is_the_existing_exported_file_workflow()
+    public void Settings_saved_with_the_exported_files_options_still_load()
     {
-        // Reading Steam's clip folders replaces the export step, so it is opt-in rather than a
-        // change of behaviour for an existing install.
-        Assert.Equal(ClipSource.ExportedFiles, new AppSettings().ClipSource);
+        // Settings files from before exported files were dropped still carry the source switch,
+        // the processed/ move and the export title. They must load, keeping everything else.
+        string path = Path.Combine(Path.GetTempPath(), "settings-" + Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(path, """
+            {"InputFolder":"D:/rec","ClipSource":"ExportedFiles","MoveProcessedFiles":true,
+             "YouTubeTitleTemplate":"{game} - {clip}","MaxClipSeconds":90}
+            """);
+        try
+        {
+            string? error = null;
+            AppSettings loaded = AppSettings.Load(path, m => error = m);
+            Assert.Null(error);
+            Assert.Equal("D:/rec", loaded.InputFolder);
+            Assert.Equal(90, loaded.MaxClipSeconds);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData(StartupView.LastUsed, LibraryView.List, LibraryView.List)]
+    [InlineData(StartupView.LastUsed, LibraryView.Grid, LibraryView.Grid)]
+    [InlineData(StartupView.Grid, LibraryView.List, LibraryView.Grid)]
+    [InlineData(StartupView.List, LibraryView.Grid, LibraryView.List)]
+    public void The_window_opens_in_the_chosen_view_or_the_last_one_used(StartupView startup, LibraryView last, LibraryView expected)
+    {
+        var settings = new AppSettings { StartupView = startup, LibraryView = last };
+        Assert.Equal(expected, settings.OpeningView());
+    }
+
+    [Fact]
+    public void A_settings_file_without_a_view_opens_in_the_view_used_last_which_starts_as_the_grid()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "settings-" + Guid.NewGuid().ToString("N") + ".json");
+        File.WriteAllText(path, """{"InputFolder":"D:/rec"}""");
+        try
+        {
+            AppSettings loaded = AppSettings.Load(path, _ => { });
+            Assert.Equal(StartupView.LastUsed, loaded.StartupView);
+            Assert.Equal(LibraryView.Grid, loaded.OpeningView());
+
+            loaded.StartupView = StartupView.List;
+            loaded.Save(path);
+            Assert.Contains("\"StartupView\": \"List\"", File.ReadAllText(path), StringComparison.Ordinal);
+            Assert.Equal(StartupView.List, AppSettings.Load(path, _ => { }).StartupView);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Theory]

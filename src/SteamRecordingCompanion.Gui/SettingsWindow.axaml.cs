@@ -53,6 +53,7 @@ public sealed partial class SettingsWindow : Window
         Upscale.ItemsSource = new[] { OffLabel, "1080p", "1440p" };
         TimestampBox.ItemsSource = new[] { KeepLabel, DateOnlyLabel, NoneLabel };
         LaunchBox.ItemsSource = new[] { SinceLastSessionLabel, TodayLabel, NothingLabel };
+        StartupViewBox.ItemsSource = new[] { LastUsedViewLabel, GridViewLabel, ListViewLabel };
         CredentialsNote.Text = $"Credentials and sign-in tokens live in {AppPaths.DataDirectory}";
 
         Nav.SelectionChanged += (_, _) => ShowPage((SettingsPage)Math.Max(0, Nav.SelectedIndex));
@@ -84,7 +85,7 @@ public sealed partial class SettingsWindow : Window
         GameNames.TextChanged += (_, _) => UpdateExamples();
 
         BrowseInput.Click += async (_, _) => await BrowseAsync(InputFolder, "Folder holding your Steam recordings");
-        BrowseOutput.Click += async (_, _) => await BrowseAsync(OutputFolder, "Where the results are written");
+        BrowseOutput.Click += async (_, _) => await BrowseAsync(OutputFolder, "Where finished videos are written");
 
         OkButton.Click += (_, _) => { Apply(); Close(true); };
         CancelButton.Click += (_, _) => Close(false);
@@ -194,6 +195,24 @@ public sealed partial class SettingsWindow : Window
     private static string Or(TextBox box, string fallback) =>
         string.IsNullOrWhiteSpace(box.Text) ? fallback : box.Text;
 
+    internal const string LastUsedViewLabel = "The view used last";
+    internal const string GridViewLabel = "Grid";
+    internal const string ListViewLabel = "List";
+
+    private static string LabelFor(StartupView view) => view switch
+    {
+        StartupView.Grid => GridViewLabel,
+        StartupView.List => ListViewLabel,
+        _ => LastUsedViewLabel,
+    };
+
+    private static StartupView StartupViewFor(string? label) => label switch
+    {
+        GridViewLabel => StartupView.Grid,
+        ListViewLabel => StartupView.List,
+        _ => StartupView.LastUsed,
+    };
+
     private static string LabelFor(Core.Configuration.LaunchSelection selection) => selection switch
     {
         Core.Configuration.LaunchSelection.RecordedToday => TodayLabel,
@@ -245,6 +264,7 @@ public sealed partial class SettingsWindow : Window
         InputFolder.Text = _settings.InputFolder;
         OutputFolder.Text = _settings.OutputFolder;
         LaunchBox.SelectedItem = LabelFor(_settings.LaunchSelection);
+        StartupViewBox.SelectedItem = LabelFor(_settings.StartupView);
         MaxClipSeconds.Value = Math.Clamp(_settings.MaxClipSeconds, 1, 3600);
         IncludeLong.IsChecked = _settings.IncludeLongClips;
         RespectCrop.IsChecked = _settings.RespectSteamCrop;
@@ -266,7 +286,6 @@ public sealed partial class SettingsWindow : Window
         CompilationTitle.Text = _settings.YouTubeCompilationTitleTemplate;
         GameNames.Text = SteamApps.FormatOverrides(_settings.GameNames);
 
-        ExportTitle.Text = _settings.YouTubeTitleTemplate;
         Description.Text = _settings.YouTubeDescriptionTemplate;
         Tags.Text = _settings.YouTubeTags;
         Privacy.SelectedItem = _settings.YouTubePrivacyStatus;
@@ -282,7 +301,6 @@ public sealed partial class SettingsWindow : Window
 
         Aspect.SelectedItem = _settings.TargetDisplayAspect;
         if (Aspect.SelectedIndex < 0) Aspect.SelectedIndex = 0;
-        MoveProcessed.IsChecked = _settings.MoveProcessedFiles;
         FastStart.IsChecked = _settings.FastStart;
 
         TimestampBox.SelectionChanged += (_, _) => UpdateExamples();
@@ -294,6 +312,7 @@ public sealed partial class SettingsWindow : Window
         _settings.InputFolder = (InputFolder.Text ?? string.Empty).Trim();
         _settings.OutputFolder = (OutputFolder.Text ?? string.Empty).Trim();
         _settings.LaunchSelection = SelectionFor(LaunchBox.SelectedItem as string);
+        _settings.StartupView = StartupViewFor(StartupViewBox.SelectedItem as string);
         _settings.MaxClipSeconds = (int)(MaxClipSeconds.Value ?? 120);
         _settings.IncludeLongClips = IncludeLong.IsChecked == true;
         _settings.RespectSteamCrop = RespectCrop.IsChecked == true;
@@ -316,7 +335,6 @@ public sealed partial class SettingsWindow : Window
         _settings.YouTubeCompilationTitleTemplate = Or(CompilationTitle, TitleTemplate.DefaultCompilationTitle);
         _settings.GameNames = SteamApps.ParseOverrides(GameNames.Text ?? string.Empty);
 
-        _settings.YouTubeTitleTemplate = ExportTitle.Text ?? string.Empty;
         _settings.YouTubeDescriptionTemplate = Description.Text ?? string.Empty;
         _settings.YouTubeTags = Tags.Text ?? string.Empty;
         _settings.YouTubePrivacyStatus = Privacy.SelectedItem as string ?? "private";
@@ -330,7 +348,6 @@ public sealed partial class SettingsWindow : Window
         _settings.UseHardwareEncoder = UseHardware.IsChecked == true;
 
         _settings.TargetDisplayAspect = Aspect.SelectedItem as string ?? "16:9";
-        _settings.MoveProcessedFiles = MoveProcessed.IsChecked == true;
         _settings.FastStart = FastStart.IsChecked == true;
     }
 }

@@ -99,7 +99,7 @@ jobs:
         run: dotnet test tests/SteamRecordingCompanion.Core.Tests --configuration Release --no-build
 
   package:
-    name: Publish executables (Windows)
+    name: Publish executable (Windows)
     needs: [test, build]
     runs-on: windows-latest
     # Only when a binary is actually wanted. workflow_dispatch is deliberately not
@@ -128,15 +128,11 @@ jobs:
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           Write-Host "Version: $v"
 
-      # Separate output folders: two self-contained single-file publishes into one
-      # directory overwrite each other's runtime files.
-      - name: Publish GUI and CLI
+      - name: Publish
         shell: pwsh
         run: |
           dotnet publish src/SteamRecordingCompanion.Gui -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:PublishReadyToRun=true -o publish/gui
-          dotnet publish src/SteamRecordingCompanion.Cli -c Release -r win-x64 --self-contained true `
-            -p:PublishSingleFile=true -p:PublishReadyToRun=true -o publish/cli
 
       - name: Collect the executables
         shell: pwsh
@@ -144,7 +140,6 @@ jobs:
           $v = '${{ steps.version.outputs.version }}'
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item publish/gui/SteamRecordingCompanion.exe "dist/SteamRecordingCompanion-$v-win-x64.exe"
-          Copy-Item publish/cli/sclip.exe "dist/sclip-$v-win-x64.exe"
           Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v7
@@ -166,5 +161,4 @@ jobs:
         run: |
           $v = '${{ steps.version.outputs.version }}'
           gh release upload '${{ github.event.release.tag_name }}' `
-            "dist/SteamRecordingCompanion-$v-win-x64.exe" `
-            "dist/sclip-$v-win-x64.exe" --clobber
+            "dist/SteamRecordingCompanion-$v-win-x64.exe" --clobber

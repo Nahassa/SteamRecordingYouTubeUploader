@@ -55,20 +55,26 @@
         <StackPanel x:Name="LibraryPage" Classes="page">
           <TextBlock Classes="h1" Text="Library" />
           <Grid Classes="row" ColumnDefinitions="210,*">
-            <TextBlock Text="Input folder" />
+            <TextBlock Text="Steam recordings" />
             <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
               <TextBox x:Name="InputFolder" />
               <Button x:Name="BrowseInput" Grid.Column="1" Classes="quiet" Content="Browse" Margin="6,0,0,0" />
             </Grid>
           </Grid>
-          <TextBlock Classes="mute" Text="Your Steam recording folder (the one holding 'clips'), or a folder of exported videos." />
+          <TextBlock Classes="mute" Text="The folder Steam records into, set under Game Recording in Steam's settings: the one holding 'clips', or 'clips' itself. Only read, except for clips you save as new ones." />
           <Grid Classes="row" ColumnDefinitions="210,*">
-            <TextBlock Text="Output folder" />
+            <TextBlock Text="Finished videos" />
             <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
               <TextBox x:Name="OutputFolder" />
               <Button x:Name="BrowseOutput" Grid.Column="1" Classes="quiet" Content="Browse" Margin="6,0,0,0" />
             </Grid>
           </Grid>
+          <TextBlock Classes="mute" Text="Where finished videos are written. Keep it outside Steam's folders." />
+          <Grid Classes="row" ColumnDefinitions="210,*" Margin="0,8,0,0">
+            <TextBlock Text="Open clips in" />
+            <ComboBox x:Name="StartupViewBox" Grid.Column="1" Width="260" />
+          </Grid>
+          <TextBlock Classes="mute" Text="The view the app starts in. The grid and list buttons above the clips still switch between them at any time." />
           <Grid Classes="row" ColumnDefinitions="210,*" Margin="0,8,0,0">
             <TextBlock Text="Tick on launch" />
             <ComboBox x:Name="LaunchBox" Grid.Column="1" Width="260" />
@@ -207,11 +213,7 @@
         <!-- YouTube. -->
         <StackPanel x:Name="YouTubePage" Classes="page">
           <TextBlock Classes="h1" Text="YouTube" />
-          <TextBlock Classes="mute" Text="Uploading is switched on and off on the main window, beside the button that starts a run. Titles for Steam clips are set under Naming." />
-          <Grid Classes="row" ColumnDefinitions="210,*">
-            <TextBlock Text="Title for exported files" />
-            <TextBox x:Name="ExportTitle" Grid.Column="1" Classes="template" />
-          </Grid>
+          <TextBlock Classes="mute" Text="Uploading is switched on and off on the main window, beside the button that starts a run. Titles are set under Naming." />
           <Grid Classes="row" ColumnDefinitions="210,*">
             <TextBlock Text="Description" />
             <TextBox x:Name="Description" Grid.Column="1" Classes="template" />
@@ -264,7 +266,6 @@
             <ComboBox x:Name="Aspect" Grid.Column="1" Width="160" />
           </Grid>
           <TextBlock Classes="mute" Text="The video stream is always copied, never re-encoded: the aspect is a tag, so the output is bit-identical to the recording." />
-          <CheckBox x:Name="MoveProcessed" Content="Move originals into processed/" />
           <CheckBox x:Name="FastStart" Content="Optimise for playback (faststart)" />
         </StackPanel>
       </Panel>
